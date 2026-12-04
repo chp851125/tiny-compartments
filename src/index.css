@@ -1,0 +1,15 @@
+body {
+  margin: 0;
+  background: #5a3826;
+  color: #3b2418;
+  font-family: system-ui, sans-serif;
+}
+
+.app {
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: grid;
+  place-content: center;
+  background: #f6e5bd;
+}
