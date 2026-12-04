@@ -1,0 +1,138 @@
+import { useEffect, useReducer, useRef, useState } from 'react'
+import { EnemyArt, Hero, Road, Wall } from './art'
+import { CITY_HP, ENEMIES, FIELD, LOADOUT, WAVE_COUNT } from './data'
+import { newGame, startWave, step } from './sim'
+import './battle.css'
+
+export default function BattleScreen() {
+  const game = useRef(newGame())
+  const [, redraw] = useReducer((n: number) => n + 1, 0)
+  const [paused, setPaused] = useState(false)
+  const [speed, setSpeed] = useState(1)
+  const control = useRef({ paused, speed })
+  control.current = { paused, speed }
+
+  useEffect(() => {
+    let last = performance.now()
+    let frame = requestAnimationFrame(function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      if (!control.current.paused && game.current.phase === 'fighting') {
+        for (let i = 0; i < control.current.speed; i++) step(game.current, dt)
+        redraw()
+      }
+      frame = requestAnimationFrame(loop)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [])
+
+  const start = () => {
+    startWave(game.current)
+    setPaused(false)
+    redraw()
+  }
+  const restart = () => {
+    game.current = newGame()
+    setPaused(false)
+    redraw()
+  }
+  const togglePause = () => {
+    if (game.current.phase === 'fighting') setPaused((p) => !p)
+  }
+  const toggleSpeed = () => setSpeed((s) => (s === 1 ? 2 : 1))
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') togglePause()
+      else if (e.key === 'Tab') toggleSpeed()
+      else if (e.key === 'Enter') start()
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  const g = game.current
+  return (
+    <main className="app battle">
+      <header className="stats">
+        <span>波次 {g.wave}/{WAVE_COUNT}</span>
+        <span>修為 {g.exp}</span>
+        <span>銅錢 {g.coin}</span>
+        <button onClick={togglePause} disabled={g.phase !== 'fighting'}>{paused ? '續戰' : '暫停'}</button>
+        <button onClick={toggleSpeed}>{speed} 倍</button>
+      </header>
+
+      <div className="field">
+        <svg viewBox={`0 0 ${FIELD.width} ${FIELD.height}`} preserveAspectRatio="xMidYMax meet">
+          <Road />
+          {[...g.enemies].sort((a, b) => a.y - b.y).map((e) => {
+            const r = ENEMIES[e.kind].radius
+            return (
+              <g key={e.id} transform={`translate(${e.x} ${e.y})`} opacity={Math.min(1, (e.y + r) / 60) * (e.hit ? 0.6 : 1)}>
+                <EnemyArt kind={e.kind} />
+                {e.hp < e.maxHp && (
+                  <g>
+                    <rect x={-r} y={-r - 14} width={r * 2} height={6} rx={3} fill="#3b2418" />
+                    <rect x={-r} y={-r - 14} width={(r * 2 * e.hp) / e.maxHp} height={6} rx={3} fill="#e2503f" />
+                  </g>
+                )}
+              </g>
+            )
+          })}
+          <Wall />
+          <Hero />
+          {g.shots.map((s) =>
+            s.weapon.blast ? (
+              <circle key={s.id} cx={s.x} cy={s.y} r={9} fill="#3b2418" stroke="#ffd96a" strokeWidth={3} />
+            ) : (
+              <g key={s.id} transform={`translate(${s.x} ${s.y}) rotate(${(Math.atan2(s.ty - s.y, s.tx - s.x) * 180) / Math.PI})`}>
+                <path d="M-18 0H4" stroke="#3b2418" strokeWidth={4} strokeLinecap="round" />
+                <path d="M2 -6L14 0L2 6Z" fill="#ffd96a" stroke="#3b2418" strokeWidth={2} />
+              </g>
+            ),
+          )}
+          {g.blasts.map((b) => (
+            <circle key={b.id} cx={b.x} cy={b.y} r={b.radius * (0.5 + b.age * 1.4)} fill="#ffd96a" stroke="#e2503f" strokeWidth={5} opacity={1 - b.age / 0.35} />
+          ))}
+        </svg>
+
+        {g.phase !== 'fighting' && (
+          <div className="overlay">
+            {g.phase === 'ready' ? (
+              <button className="primary" onClick={start}>擊鼓迎敵</button>
+            ) : (
+              <>
+                <h2>{g.phase === 'won' ? '守城功成' : '城破'}</h2>
+                <button className="primary" onClick={restart}>再戰一局</button>
+              </>
+            )}
+          </div>
+        )}
+        {paused && g.phase === 'fighting' && (
+          <div className="overlay">
+            <button className="primary" onClick={togglePause}>續戰</button>
+          </div>
+        )}
+        <button className="ultimate" disabled>絕</button>
+      </div>
+
+      <div className="city">
+        <div style={{ width: `${(g.cityHp / CITY_HP) * 100}%` }} />
+        <span>城防 {g.cityHp}/{CITY_HP}</span>
+      </div>
+
+      <ul className="weapons">
+        {LOADOUT.map((w, i) => (
+          <li key={w.id}>
+            {w.name}
+            <div className="reload">
+              <div style={{ width: `${(1 - g.reloads[i] / w.reload) * 100}%` }} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}

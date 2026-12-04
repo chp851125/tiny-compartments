@@ -1,0 +1,138 @@
+.app.battle {
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+
+.battle button {
+  font: inherit;
+  font-weight: 700;
+  color: #3b2418;
+  background: #ffd96a;
+  border: 3px solid #3b2418;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.battle button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  background: #f1dcb4;
+  border-bottom: 3px solid #3b2418;
+}
+
+.field {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #8a5a38;
+}
+
+.field svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgb(59 36 24 / 0.35);
+}
+
+.overlay h2 {
+  color: #f6e5bd;
+  font-size: 40px;
+  text-shadow: 0 3px 0 #3b2418;
+}
+
+.battle .primary {
+  padding: 12px 28px;
+  font-size: 22px;
+  color: #f6e5bd;
+  background: #e2503f;
+}
+
+.battle .ultimate {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 60px;
+  height: 60px;
+  font-size: 28px;
+  border-radius: 50%;
+}
+
+.city {
+  position: relative;
+  height: 24px;
+  margin: 8px;
+  overflow: hidden;
+  background: #5a3826;
+  border: 3px solid #3b2418;
+  border-radius: 12px;
+}
+
+.city div {
+  height: 100%;
+  background: #c8453a;
+}
+
+.city span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f6e5bd;
+}
+
+.weapons {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0 8px 10px;
+  list-style: none;
+}
+
+.weapons li {
+  flex: 1;
+  padding: 6px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: #f1dcb4;
+  border: 3px solid #3b2418;
+  border-radius: 10px;
+}
+
+.reload {
+  height: 6px;
+  margin-top: 4px;
+  overflow: hidden;
+  background: #b9b1a2;
+  border-radius: 3px;
+}
+
+.reload div {
+  height: 100%;
+  background: #ffd96a;
+}
