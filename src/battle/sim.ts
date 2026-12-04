@@ -1,4 +1,6 @@
-import { CITY_HP, ENEMIES, FIELD, LOADOUT, RANGE, WAVE_COUNT, waveQueue } from './data'
+import { equipped, initialOpen, stock } from '../bag/bag'
+import type { Item } from '../bag/bag'
+import { CITY_HP, ENEMIES, FIELD, RANGE, WAVE_COUNT, waveQueue } from './data'
 import type { EnemyKind, WeaponDef } from './data'
 
 export type Enemy = {
@@ -26,6 +28,9 @@ export type Game = {
   coin: number
   queue: EnemyKind[]
   spawnIn: number
+  items: Item[]
+  open: Set<number>
+  weapons: WeaponDef[]
   reloads: number[]
   enemies: Enemy[]
   shots: Shot[]
@@ -38,6 +43,11 @@ const SHOT_SPEED = 520
 const ATTACK_INTERVAL = 1.2
 
 export function newGame(): Game {
+  let uid = 1
+  const nextId = () => uid++
+  // 開局藥匣內附一件袖箭匣
+  const starter: Item = { uid: nextId(), kind: 'sleeve', tier: 0, rot: 0, pos: { x: 3, y: 2 } }
+  const items = [starter, ...stock(nextId)]
   return {
     phase: 'ready',
     wave: 1,
@@ -46,11 +56,14 @@ export function newGame(): Game {
     coin: 0,
     queue: [],
     spawnIn: 0,
-    reloads: LOADOUT.map(() => 0),
+    items,
+    open: initialOpen(),
+    weapons: [],
+    reloads: [],
     enemies: [],
     shots: [],
     blasts: [],
-    nextId: 1,
+    nextId: uid,
   }
 }
 
@@ -59,7 +72,9 @@ export function startWave(g: Game) {
   g.phase = 'fighting'
   g.queue = waveQueue(g.wave)
   g.spawnIn = 0
-  g.reloads = LOADOUT.map(() => 0)
+  g.items = g.items.filter((i) => i.pos)
+  g.weapons = equipped(g.items)
+  g.reloads = g.weapons.map(() => 0)
 }
 
 function spawn(g: Game) {
@@ -135,7 +150,7 @@ export function step(g: Game, dt: number) {
     }
   }
 
-  LOADOUT.forEach((weapon, i) => {
+  g.weapons.forEach((weapon, i) => {
     g.reloads[i] = Math.max(0, g.reloads[i] - dt)
     if (g.reloads[i] > 0) return
     const target = pickTarget(g, weapon)
@@ -173,6 +188,7 @@ export function step(g: Game, dt: number) {
     else {
       g.wave++
       g.phase = 'ready'
+      g.items.push(...stock(() => g.nextId++))
     }
   }
 }

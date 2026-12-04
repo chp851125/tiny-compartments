@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
+import ShopScreen from '../bag/ShopScreen'
 import { EnemyArt, Hero, Road, Wall } from './art'
-import { CITY_HP, ENEMIES, FIELD, LOADOUT, WAVE_COUNT } from './data'
+import { CITY_HP, ENEMIES, FIELD, WAVE_COUNT } from './data'
 import { newGame, startWave, step } from './sim'
 import './battle.css'
 
@@ -45,7 +46,6 @@ export default function BattleScreen() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') togglePause()
       else if (e.key === 'Tab') toggleSpeed()
-      else if (e.key === 'Enter') start()
       else return
       e.preventDefault()
     }
@@ -54,6 +54,22 @@ export default function BattleScreen() {
   }, [])
 
   const g = game.current
+  if (g.phase === 'ready') {
+    return (
+      <ShopScreen
+        wave={g.wave}
+        waves={WAVE_COUNT}
+        coin={g.coin}
+        items={g.items}
+        open={g.open}
+        onChange={(items) => {
+          g.items = items
+          redraw()
+        }}
+        onStart={start}
+      />
+    )
+  }
   return (
     <main className="app battle">
       <header className="stats">
@@ -100,14 +116,8 @@ export default function BattleScreen() {
 
         {g.phase !== 'fighting' && (
           <div className="overlay">
-            {g.phase === 'ready' ? (
-              <button className="primary" onClick={start}>擊鼓迎敵</button>
-            ) : (
-              <>
-                <h2>{g.phase === 'won' ? '守城功成' : '城破'}</h2>
-                <button className="primary" onClick={restart}>再戰一局</button>
-              </>
-            )}
+            <h2>{g.phase === 'won' ? '守城功成' : '城破'}</h2>
+            <button className="primary" onClick={restart}>再戰一局</button>
           </div>
         )}
         {paused && g.phase === 'fighting' && (
@@ -124,7 +134,7 @@ export default function BattleScreen() {
       </div>
 
       <ul className="weapons">
-        {LOADOUT.map((w, i) => (
+        {g.weapons.map((w, i) => (
           <li key={w.id}>
             {w.name}
             <div className="reload">

@@ -14,13 +14,6 @@ export type WeaponDef = {
   blast?: number
 }
 
-// 藥匣完成前的固定配備
-export const LOADOUT: WeaponDef[] = [
-  { id: 'sleeve', name: '袖箭匣', attack: 22, reload: 3.5, range: '中' },
-  { id: 'crossbow', name: '連弩', attack: 18, reload: 5, range: '中' },
-  { id: 'cannon', name: '轟天炮', attack: 18, reload: 5, range: '近', blast: 60 },
-]
-
 export type EnemyKind = 'zombie' | 'wisp' | 'ox'
 
 export const ENEMIES: Record<
