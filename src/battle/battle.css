@@ -107,6 +107,7 @@
 
 .weapons {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 0;
   padding: 0 8px 10px;

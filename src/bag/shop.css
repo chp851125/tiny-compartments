@@ -1,0 +1,132 @@
+.app.shop h1,
+.app.shop h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.app.shop h2 {
+  padding: 0 8px;
+  font-size: 16px;
+}
+
+.box {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  margin: 8px;
+  aspect-ratio: 1;
+  flex: none;
+  background: #5a3826;
+  outline: 4px solid #3b2418;
+  container-type: inline-size;
+}
+
+.box b {
+  display: grid;
+  place-content: center;
+  color: #f1dcb4;
+  background: #8a5a38;
+  border: 1px solid #5a3826;
+  opacity: 0.7;
+}
+
+.box b.open {
+  background: #f1dcb4;
+  border-color: #b9b1a2;
+  opacity: 1;
+}
+
+.box b.ok {
+  background: #9cc47e;
+}
+
+.box b.bad {
+  background: #e2503f;
+}
+
+.item {
+  --cell: 28px;
+  position: relative;
+  width: calc(var(--w) * var(--cell));
+  height: calc(var(--h) * var(--cell));
+  pointer-events: none;
+}
+
+.box .item {
+  --cell: calc(100cqw / 9);
+  position: absolute;
+  left: calc(var(--px) * var(--cell));
+  top: calc(var(--py) * var(--cell));
+}
+
+.item i {
+  position: absolute;
+  left: calc(var(--x) * var(--cell));
+  top: calc(var(--y) * var(--cell));
+  width: var(--cell);
+  height: var(--cell);
+  box-sizing: border-box;
+  background: var(--tier);
+  border: 0 solid #3b2418;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+
+.item i.t { border-top-width: 3px; }
+.item i.r { border-right-width: 3px; }
+.item i.b { border-bottom-width: 3px; }
+.item i.l { border-left-width: 3px; }
+
+.item.selected i {
+  border-color: #c8453a;
+}
+
+.item span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tier0 { --tier: #d9b98a; }
+.tier1 { --tier: #8fbbe6; }
+.tier2 { --tier: #c3a0e0; }
+.tier3 { --tier: #ffd96a; }
+
+.item.lifted {
+  opacity: 0.35;
+}
+
+.item.ghost {
+  position: fixed;
+  z-index: 10;
+  opacity: 0.85;
+}
+
+.item.ghost i {
+  pointer-events: none;
+}
+
+.shelf {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 12px;
+  min-height: 96px;
+  margin: 6px 8px;
+  padding: 10px;
+  overflow: auto;
+  background: #f1dcb4;
+  border: 3px solid #3b2418;
+  border-radius: 10px;
+}
+
+.battle.shop .primary {
+  margin: 0 8px 10px;
+}
