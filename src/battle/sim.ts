@@ -2,7 +2,7 @@ import { auxTotal, equipped, initialOpen, newShop, stock, unlocksAfter } from '.
 import type { Item, Shop } from '../bag/bag'
 import { CHAPTER, CITY_HP, ENEMIES, FIELD, RANGE, WAVE_COUNT, waveQueue } from './data'
 import type { EnemyKind, WeaponDef } from './data'
-import { TRAIT_REROLLS, boosted, coinBonus, critChance, critMultiplier, leavesFire, levelUp, reloadTime, shotCount } from './traits'
+import { TRAIT_REROLLS, boosted, coinBonus, critChance, critMultiplier, leavesFire, levelUp, reach, reloadTime, shotCount } from './traits'
 import type { Trait } from './traits'
 import { shiftCity } from './city'
 
@@ -200,7 +200,7 @@ export function startWave(g: Game) {
 }
 
 // 第 10 波後：無限模式逐波指數遞增；尋常模式依 100 波曲線
-const GROWTH = { linear: 0.12, rate: 1.04 }
+const GROWTH = { linear: 0.16, rate: 1.04 }
 const hpScale = (wave: number, endless: boolean) => {
   const base = 1 + (Math.min(wave, CHAPTER) - 1) * 0.12
   const over = Math.max(0, wave - CHAPTER)
@@ -350,7 +350,7 @@ export function ultimate(g: Game) {
 }
 
 const inRange = (g: Game, weapon: WeaponDef) =>
-  g.enemies.filter((e) => e.hp > 0 && e.faded <= 0 && e.y >= 0 && FIELD.wallY - e.y <= RANGE[weapon.range])
+  g.enemies.filter((e) => e.hp > 0 && e.faded <= 0 && e.y >= 0 && FIELD.wallY - e.y <= RANGE[weapon.range] * reach(g))
 
 // 射程內最靠近城牆者；火鴉等隨機索敵
 function pickTarget(g: Game, weapon: WeaponDef, skip?: Enemy) {
@@ -381,7 +381,7 @@ function damage(g: Game, e: Enemy, amount: number, charge = true, crit = false) 
 
 function hitArea(g: Game, x: number, y: number, radius: number, amount: number) {
   for (const e of g.enemies) {
-    if (Math.hypot(e.x - x, e.y - y) <= radius + ENEMIES[e.kind].radius) damage(g, e, amount)
+    if (e.y >= 0 && Math.hypot(e.x - x, e.y - y) <= radius + ENEMIES[e.kind].radius) damage(g, e, amount)
   }
 }
 
@@ -407,7 +407,7 @@ function strike(g: Game, e: Enemy, w: WeaponDef, amount = w.attack) {
 function explode(g: Game, w: WeaponDef, x: number, y: number, radius: number, amount: number) {
   g.blasts.push({ id: g.nextId++, x, y, radius, age: 0 })
   for (const e of g.enemies) {
-    if (Math.hypot(e.x - x, e.y - y) <= radius + ENEMIES[e.kind].radius) strike(g, e, w, amount)
+    if (e.y >= 0 && Math.hypot(e.x - x, e.y - y) <= radius + ENEMIES[e.kind].radius) strike(g, e, w, amount)
   }
 }
 
@@ -428,7 +428,7 @@ function addFlyer(g: Game, weapon: WeaponDef, target: Enemy, offset: number, tur
 function beam(g: Game, w: WeaponDef, target: Enemy, offset: number) {
   const x = ORIGIN.x + offset
   const angle = Math.atan2(target.y - ORIGIN.y, target.x - x)
-  const length = (ORIGIN.y - FIELD.wallY + RANGE[w.range]) / -Math.sin(angle)
+  const length = (ORIGIN.y - FIELD.wallY + RANGE[w.range] * (w.reach ?? 1)) / -Math.sin(angle)
   const dx = Math.cos(angle)
   const dy = Math.sin(angle)
   g.beams.push({ id: g.nextId++, x: x + dx * length, y: ORIGIN.y + dy * length, age: 0 })
@@ -485,7 +485,7 @@ function land(g: Game, s: Shot) {
 function fly(g: Game, f: Flyer, dt: number) {
   const w = f.weapon
   const blade = w.mode === 'blade'
-  const top = FIELD.wallY - RANGE[w.range]
+  const top = FIELD.wallY - RANGE[w.range] * (w.reach ?? 1)
   f.age += dt
   f.x += f.vx * dt
   f.y += f.vy * dt
@@ -635,9 +635,7 @@ export function step(g: Game, dt: number) {
     g.shake = 0
     if (g.wave >= WAVE_COUNT && !g.shop.endless) g.phase = 'won'
     else {
-      g.unlocks += unlocksAfter(g.wave, g.shop.endless, g.open.size + g.unlocks)
-      // 尋常模式每過一章，城防回滿
-      if (!g.shop.endless && g.wave % CHAPTER === 0) g.cityHp = g.cityMax
+      g.unlocks += unlocksAfter(g.wave, g.open.size + g.unlocks)
       g.wave++
       g.phase = 'ready'
       stock(g)

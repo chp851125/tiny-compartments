@@ -9,15 +9,20 @@ const PALE = '#f4f1e8'
 const RED = '#9c3b2e'
 const GOLD = '#c9a24e'
 const JADE = '#6f9a82'
+const BLUE = '#4c6272'
 
 // 每件以未旋轉的形狀繪製，一格 40 單位
 const ART: Record<ItemKind, ReactNode> = {
   sleeve: (
     <>
-      <path d="M8 10H70V30H32V72H10Z" fill={WOOD} />
-      <path d="M14 16H64M14 24H64" />
-      <path d="M64 12L76 16L64 20ZM64 22L76 26L64 28Z" fill={IRON} />
-      <path d="M10 46H32M10 58H32" stroke={RED} strokeWidth={4} />
+      <path d="M6 8H42V32H32V74H8Z" fill="#4d5250" />
+      {[12, 20, 28].map((y) => (
+        <g key={y}>
+          <path d={`M42 ${y}H66`} stroke={WOOD} strokeWidth={3} />
+          <path d={`M64 ${y - 4}L77 ${y}L64 ${y + 4}Z`} fill={PALE} strokeWidth={1.5} />
+        </g>
+      ))}
+      <path d="M14 42L26 48L14 54L26 60L14 66" fill="none" stroke={RED} strokeWidth={4} />
     </>
   ),
   crossbow: (
@@ -32,10 +37,10 @@ const ART: Record<ItemKind, ReactNode> = {
   ),
   shotgun: (
     <>
-      <path d="M34 12H96L114 5V35L96 28H34Z" fill={IRON} />
-      <path d="M6 14H40V30L32 34L30 72L10 74L12 32L6 28Z" fill={WOOD} />
-      <path d="M52 12V28M72 12V28" stroke={GOLD} strokeWidth={4} />
-      <circle cx={110} cy={20} r={3} fill={INK} />
+      <path d="M20 58L6 14Q60 -8 115 14L106 36Q66 26 20 58Z" fill={PALE} />
+      <path d="M20 58L8 13M20 58L36 6M20 58L66 3M20 58L94 7M20 58L115 14" fill="none" stroke={IRON} strokeWidth={3.5} />
+      <path d="M20 58L22 73" stroke={WOOD} strokeWidth={8} />
+      <circle cx={20} cy={58} r={4} fill={GOLD} />
     </>
   ),
   repeater: (
@@ -50,11 +55,24 @@ const ART: Record<ItemKind, ReactNode> = {
   ),
   cannon: (
     <>
-      <path d="M8 16Q8 6 22 8L108 4V44L22 40Q8 42 8 32Z" fill={IRON} />
-      <path d="M96 4V44M42 7V41M68 6V42" stroke={GOLD} strokeWidth={4} />
-      <path d="M20 40L8 70H30L40 44M50 44L60 70H76L66 44Z" fill={WOOD} />
-      <circle cx={48} cy={60} r={15} fill={WOOD} />
-      <circle cx={48} cy={60} r={4} fill={INK} />
+      <path d="M4 70H76" stroke={WOOD} strokeWidth={8} />
+      <path d="M18 68L42 26L66 68M28 52H56" fill="none" stroke={WOOD} strokeWidth={6} />
+      <path d="M16 52L104 10" stroke={WOOD} strokeWidth={7} />
+      <path d="M104 10L96 28M104 10L114 28" fill="none" strokeWidth={1.5} />
+      <circle cx={105} cy={29} r={11} fill="#8d8a82" />
+      <path d="M5 46H27V64H5Z" fill={IRON} />
+      <circle cx={42} cy={26} r={5} fill={GOLD} />
+    </>
+  ),
+  drum: (
+    <>
+      <path d="M22 62L18 14M98 62L102 14" fill="none" stroke={WOOD} strokeWidth={6} />
+      <circle cx={18} cy={14} r={9} fill={RED} />
+      <circle cx={102} cy={14} r={9} fill={RED} />
+      <path d="M30 48V70Q60 82 90 70V48Z" fill={RED} />
+      <ellipse cx={60} cy={48} rx={30} ry={11} fill={PALE} />
+      <path d="M34 60L46 74L58 62L70 75L84 60" fill="none" stroke={GOLD} strokeWidth={3} />
+      <path d="M6 66H30M90 66H114" stroke={WOOD} strokeWidth={8} />
     </>
   ),
   flamer: (
@@ -89,18 +107,21 @@ const ART: Record<ItemKind, ReactNode> = {
   ),
   longgun: (
     <>
-      <path d="M4 10L46 14H70V28H44L6 34Z" fill={WOOD} />
-      <path d="M62 14H192V24H62Z" fill={IRON} />
-      <path d="M96 12V28M134 14V26M188 11V27" stroke={GOLD} strokeWidth={4} />
-      <path d="M64 28Q74 38 84 28" fill="none" />
+      <path d="M6 20H152" stroke={WOOD} strokeWidth={8} />
+      <path d="M148 10L170 8L196 20L170 32L148 30L156 20Z" fill={IRON} />
+      <path d="M160 20H188" />
+      <path d="M146 20Q134 24 128 36M146 20Q132 16 124 26M146 20Q136 10 130 5" fill="none" stroke={RED} strokeWidth={4} />
+      <path d="M8 14V26M52 14V26M60 14V26" stroke={GOLD} strokeWidth={4} />
     </>
   ),
   thunder: (
     <>
-      <path d="M26 7H134L152 3V37L134 33H26Z" fill={IRON} />
-      <path d="M8 10H32V32L30 72H10L8 30Z" fill={WOOD} />
-      <path d="M52 7V33M82 7V33M112 7V33" stroke={GOLD} strokeWidth={5} />
-      <path d="M62 12L72 19L65 21L76 29M92 12L102 19L95 21L106 29" fill="none" stroke="#9fd0d8" strokeWidth={2.5} />
+      <path d="M12 12H148" stroke={WOOD} strokeWidth={7} />
+      <path d="M20 12V74" stroke={WOOD} strokeWidth={9} />
+      <path d="M38 14H130V34L118 28L106 34L94 28L82 34L70 28L58 34L48 28L38 34Z" fill={GOLD} />
+      <path d="M74 16L62 25H78L68 33M104 16L92 25H108L98 33" fill="none" stroke={RED} strokeWidth={3} />
+      <path d="M140 12H156M140 12L152 3M140 12L152 22" fill="none" stroke={IRON} strokeWidth={4} />
+      <path d="M12 52H28M12 62H28" stroke={RED} strokeWidth={4} />
     </>
   ),
   crow: (
@@ -115,7 +136,9 @@ const ART: Record<ItemKind, ReactNode> = {
     <>
       <circle cx={42} cy={14} r={10} fill={WOOD} />
       <path d="M28 25H58L62 44L74 50V72H62L56 56H48V44H34L26 36H6V26H28Z" fill={WOOD} />
-      <path d="M2 24H20V36H2ZM72 52H112V62H72Z" fill={IRON} />
+      <path d="M12 20Q-1 31 12 42M100 46Q115 57 100 70" fill="none" stroke={IRON} strokeWidth={4} />
+      <path d="M12 20V42M100 46V70" fill="none" strokeWidth={1} />
+      <path d="M3 31H28M76 58H112" stroke={IRON} strokeWidth={4} />
       <path d="M38 13h1M46 13h1" strokeWidth={3} />
       <path d="M32 33H54" stroke={RED} strokeWidth={4} />
     </>
@@ -150,9 +173,11 @@ const ART: Record<ItemKind, ReactNode> = {
   ),
   bracer: (
     <>
-      <path d="M8 12H72L68 34H34L32 72H12Z" fill={WOOD} />
-      <path d="M24 12L22 34M44 12L43 34M60 12L59 34M12 50H32" stroke={GOLD} strokeWidth={3} />
-      <circle cx={21} cy={23} r={5} fill={IRON} />
+      <path d="M6 12Q40 2 74 12L70 32Q50 28 38 38Q30 50 34 72Q20 79 6 70Q12 42 6 12Z" fill={BLUE} />
+      <path d="M11 17Q40 9 68 17M11 66Q20 71 29 67" fill="none" stroke={GOLD} strokeWidth={4} />
+      {[[24, 23], [44, 20], [62, 22], [21, 40], [20, 55]].map(([x, y]) => (
+        <circle key={`${x},${y}`} cx={x} cy={y} r={3.5} fill={GOLD} strokeWidth={1.5} />
+      ))}
     </>
   ),
   toolbox: (

@@ -34,6 +34,8 @@ export type WeaponDef = {
   critEvery?: number
   ramp?: number
   crit?: boolean
+  // 射程倍率
+  reach?: number
 }
 
 export type EnemyKind = 'zombie' | 'hopper' | 'wisp' | 'priest' | 'phantom' | 'banshee' | 'ox' | 'oxGeneral' | 'zombieKing' | 'wispMother' | 'oxKing'
