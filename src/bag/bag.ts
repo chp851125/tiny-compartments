@@ -88,7 +88,7 @@ export const canMerge = (a: Item, b: Item) =>
 export const merge = (items: Item[], from: Item, into: Item) =>
   items.filter((i) => i.uid !== from.uid).map((i) => (i.uid === into.uid ? { ...i, tier: i.tier + 1 } : i))
 
-// 藥匣內旋轉後若放不下，試鄰近一格；都不行則維持原狀
+// 行囊內旋轉後若放不下，試鄰近一格；都不行則維持原狀
 export function rotate(items: Item[], open: Set<number>, uid: number) {
   const item = items.find((i) => i.uid === uid)
   if (!item) return items
@@ -116,7 +116,7 @@ export const auxTotal = (items: Item[], stat: AuxStat) =>
 const UNLOCK_WAVES = [2, 4, 6, 8]
 const UNLOCK_POINTS = 6
 
-// 尋常模式第 15、25…85 波後另給啟封點數；不超過藥匣剩餘格數
+// 尋常模式第 15、25…85 波後另給啟封點數；不超過行囊剩餘格數
 export const unlocksAfter = (wave: number, endless: boolean, used: number) => {
   const due = UNLOCK_WAVES.includes(wave) || (!endless && wave % 10 === 5 && wave >= 15 && wave <= 85)
   return due ? Math.min(UNLOCK_POINTS, SIZE * SIZE - used) : 0
@@ -156,9 +156,17 @@ export const rerollCost = (shop: Shop) =>
 export const canReroll = (coin: number, shop: Shop) =>
   shop.endless || (shop.rerolls < MAX_REROLLS && coin >= rerollCost(shop))
 
+// 貨架出高階的機率：良、珍、神
+const SHELF_ODDS = [0.08, 0.015, 0.002]
+
+function shelfTier() {
+  let r = Math.random()
+  return SHELF_ODDS.findIndex((odds) => (r -= odds) < 0) + 1
+}
+
 export function stock(s: Store) {
   const pool = (Object.keys(ITEMS) as ItemKind[]).filter((k) => !s.shop.expelled.includes(k))
-  const goods = Array.from({ length: 3 }, (): Item => ({ uid: s.nextId++, kind: pool[Math.floor(Math.random() * pool.length)], tier: 0, rot: 0, pos: null }))
+  const goods = Array.from({ length: 3 }, (): Item => ({ uid: s.nextId++, kind: pool[Math.floor(Math.random() * pool.length)], tier: shelfTier(), rot: 0, pos: null }))
   s.items = [...s.items.filter((i) => i.pos), ...goods]
 }
 

@@ -19,6 +19,8 @@ export type Enemy = {
   dashing: number
   skillIn: number
   casts: number
+  fadeIn: number
+  faded: number
   vuln: number
   slow: number
   stun: number
@@ -60,6 +62,7 @@ const VULN_BONUS = 1.25
 const SLOW_FACTOR = 0.55
 const BURN_RATE = 0.15
 const RAMP_MAX = 0.5
+const DAZE_FACTOR = 0.5
 const REPAIR_EVERY = 15
 export const HEX_LIFE = 0.6
 export const SWORD_LIFE = 0.6
@@ -112,6 +115,7 @@ export type Game = {
   bossSet: number
   rage: number
   stun: number
+  daze: number
   hexes: Hex[]
   swords: { id: number; x: number; y: number; age: number }[]
   time: number
@@ -126,7 +130,7 @@ const SHOT_SPEED = 520
 const ATTACK_INTERVAL = 1.2
 
 export function newGame(bossSet = 0, endless = false): Game {
-  // 開局藥匣內附一件袖箭匣
+  // 開局行囊內附一件袖箭匣
   const starter: Item = { uid: 1, kind: 'sleeve', tier: 0, rot: 0, pos: { x: 3, y: 2 } }
   const game: Game = {
     phase: 'ready',
@@ -165,6 +169,7 @@ export function newGame(bossSet = 0, endless = false): Game {
     bossSet,
     rage: 0,
     stun: 0,
+    daze: 0,
     hexes: [],
     swords: [],
     time: 0,
@@ -182,6 +187,7 @@ export function startWave(g: Game) {
   g.phase = 'fighting'
   g.queue = waveQueue(g.wave, g.bossSet, g.shop.endless)
   g.stun = 0
+  g.daze = 0
   g.spawnIn = 0
   g.items = g.items.filter((i) => i.pos)
   g.weapons = equipped(g.items)
@@ -217,6 +223,8 @@ function addEnemy(g: Game, kind: EnemyKind, x: number, y: number) {
     dashing: 0,
     skillIn: (def.summon ?? def.quake)?.every ?? 0,
     casts: def.caster?.casts ?? 0,
+    fadeIn: def.fade?.every ?? 0,
+    faded: 0,
     vuln: 0,
     slow: 0,
     stun: 0,
@@ -257,6 +265,13 @@ function act(g: Game, e: Enemy, dt: number) {
       e.burnTick += FIRE_TICK
       damage(g, e, e.burnDamage)
       if (e.hp <= 0) return
+    }
+  }
+  if (def.fade && e.y >= 0) {
+    if (e.faded > 0) e.faded -= dt
+    else if ((e.fadeIn -= dt) <= 0) {
+      e.faded = def.fade.time
+      e.fadeIn = def.fade.every
     }
   }
   if (e.stun > 0) {
@@ -305,7 +320,11 @@ function act(g: Game, e: Enemy, dt: number) {
   if (e.cooldown > 0) return
   e.lunge = LUNGE_TIME
   if (casting) {
-    g.hexes.push({ id: g.nextId++, x: e.x, y: e.y, age: 0, damage: def.damage })
+    const daze = def.caster!.daze
+    if (daze) {
+      g.daze = daze
+      g.blasts.push({ id: g.nextId++, x: e.x, y: e.y, radius: 60, age: 0 })
+    } else g.hexes.push({ id: g.nextId++, x: e.x, y: e.y, age: 0, damage: def.damage })
     e.casts--
     e.cooldown = def.caster!.every
   } else {
@@ -317,21 +336,21 @@ function act(g: Game, e: Enemy, dt: number) {
 }
 
 export const canUltimate = (g: Game) =>
-  g.phase === 'fighting' && !g.offer && g.rage >= RAGE_MAX && g.enemies.some((e) => e.y >= 0 && e.hp > 0)
+  g.phase === 'fighting' && !g.offer && g.rage >= RAGE_MAX && g.enemies.some((e) => e.y >= 0 && e.hp > 0 && e.faded <= 0)
 
 // 萬劍齊發：打擊場上所有敵人，絕招擊殺不蓄氣
 export function ultimate(g: Game) {
   if (!canUltimate(g)) return
   g.rage = 0
   for (const e of g.enemies) {
-    if (e.y < 0 || e.hp <= 0) continue
+    if (e.y < 0 || e.hp <= 0 || e.faded > 0) continue
     g.swords.push({ id: g.nextId++, x: e.x, y: e.y, age: 0 })
     damage(g, e, Math.round(ULT_DAMAGE * hpScale(g.wave, g.shop.endless)), false)
   }
 }
 
 const inRange = (g: Game, weapon: WeaponDef) =>
-  g.enemies.filter((e) => e.hp > 0 && e.y >= 0 && FIELD.wallY - e.y <= RANGE[weapon.range])
+  g.enemies.filter((e) => e.hp > 0 && e.faded <= 0 && e.y >= 0 && FIELD.wallY - e.y <= RANGE[weapon.range])
 
 // 射程內最靠近城牆者；火鴉等隨機索敵
 function pickTarget(g: Game, weapon: WeaponDef, skip?: Enemy) {
@@ -341,7 +360,7 @@ function pickTarget(g: Game, weapon: WeaponDef, skip?: Enemy) {
 }
 
 function damage(g: Game, e: Enemy, amount: number, charge = true, crit = false) {
-  if (e.hp <= 0) return
+  if (e.hp <= 0 || e.faded > 0) return
   const dealt = e.vuln > 0 ? amount * VULN_BONUS : amount
   e.hp -= dealt
   g.pops.push({ id: g.nextId++, x: e.x + (Math.random() - 0.5) * 24, y: e.y - ENEMIES[e.kind].radius, value: Math.max(1, Math.round(dealt)), crit, age: 0 })
@@ -368,7 +387,7 @@ function hitArea(g: Game, x: number, y: number, radius: number, amount: number) 
 
 // 兵器命中：傷害加上附帶效果；首領不受擊退，暈眩減半
 function strike(g: Game, e: Enemy, w: WeaponDef, amount = w.attack) {
-  if (e.hp <= 0) return
+  if (e.hp <= 0 || e.faded > 0) return
   damage(g, e, amount, true, w.crit)
   const boss = !!ENEMIES[e.kind].boss
   if (w.vuln) e.vuln = w.vuln
@@ -475,7 +494,7 @@ function fly(g: Game, f: Flyer, dt: number) {
     if (f.y < top || f.y > FIELD.wallY) f.vy = f.y < top ? Math.abs(f.vy) : -Math.abs(f.vy)
   }
   for (const e of g.enemies) {
-    if (e.hp <= 0 || e.y < 0 || (f.struck.get(e.id) ?? 0) > f.age) continue
+    if (e.hp <= 0 || e.faded > 0 || e.y < 0 || (f.struck.get(e.id) ?? 0) > f.age) continue
     if (Math.hypot(e.x - f.x, e.y - f.y) > ENEMIES[e.kind].radius + 10) continue
     const first = !f.struck.size
     f.struck.set(e.id, blade ? f.age + BLADE_REHIT : Infinity)
@@ -539,9 +558,11 @@ export function step(g: Game, dt: number) {
 
   const stunned = g.stun > 0
   g.stun = Math.max(0, g.stun - dt)
+  const reloading = g.daze > 0 ? dt * DAZE_FACTOR : dt
+  g.daze = Math.max(0, g.daze - dt)
   g.weapons.forEach((weapon, i) => {
     if (stunned) return
-    g.reloads[i] = Math.max(0, g.reloads[i] - dt)
+    g.reloads[i] = Math.max(0, g.reloads[i] - reloading)
     if (g.reloads[i] > 0) return
     const target = pickTarget(g, weapon)
     if (!target) return

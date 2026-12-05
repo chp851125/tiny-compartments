@@ -13,7 +13,7 @@ function pose(e: Enemy, time: number) {
   const t = e.stun > 0 ? 0 : time * (e.slow > 0 ? 0.55 : 1) + e.id
   let dy: number
   let angle: number
-  if (e.kind === 'wisp' || e.kind === 'wispMother') {
+  if (e.kind === 'wisp' || e.kind === 'wispMother' || e.kind === 'phantom' || e.kind === 'banshee') {
     dy = Math.sin(t * 5) * 4
     angle = Math.sin(t * 3) * 7
   } else if (e.kind === 'ox' || e.kind === 'oxGeneral' || e.kind === 'oxKing') {
@@ -64,7 +64,7 @@ export function EnemySprite({ e, time }: { e: Enemy; time: number }) {
   return (
     <g transform={`translate(${e.x} ${e.y})`} opacity={Math.min(1, (e.y + r) / 60)}>
       <Status e={e} time={time} />
-      <g transform={pose(e, time)} opacity={e.hit > 0 ? 0.6 : 1}>
+      <g transform={pose(e, time)} opacity={e.faded > 0 ? 0.2 : e.hit > 0 ? 0.6 : 1}>
         <EnemyArt kind={e.kind} />
       </g>
       {boss && (
