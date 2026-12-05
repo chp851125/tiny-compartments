@@ -74,6 +74,26 @@ export const equipped = (items: Item[]): WeaponDef[] =>
       return { ...def, id: String(i.uid), name: `${TIERS[i.tier]}・${def.name}`, attack: Math.round(def.attack * TIER_ATTACK[i.tier]) }
     })
 
+const UNLOCK_WAVES = [2, 4, 6, 8]
+const UNLOCK_POINTS = 4
+
+export const unlocksAfter = (wave: number) => (UNLOCK_WAVES.includes(wave) ? UNLOCK_POINTS : 0)
+
+// 只能啟封與已啟封格上下左右相鄰的格子
+export function canUnlock(open: Set<number>, x: number, y: number) {
+  if (open.has(cellKey(x, y))) return false
+  return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+    const nx = x + dx
+    return nx >= 0 && nx < SIZE && open.has(cellKey(nx, y + dy))
+  })
+}
+
+export function unlock(s: { open: Set<number>; unlocks: number }, x: number, y: number) {
+  if (s.unlocks <= 0 || !canUnlock(s.open, x, y)) return
+  s.open.add(cellKey(x, y))
+  s.unlocks--
+}
+
 export const FREE_REROLLS = 3
 export const MAX_REROLLS = 10
 export const EXPELS = 2

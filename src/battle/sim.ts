@@ -1,9 +1,11 @@
-import { equipped, initialOpen, newShop, stock } from '../bag/bag'
+import { equipped, initialOpen, newShop, stock, unlocksAfter } from '../bag/bag'
 import type { Item, Shop } from '../bag/bag'
 import { CITY_HP, ENEMIES, FIELD, RANGE, WAVE_COUNT, waveQueue } from './data'
 import type { EnemyKind, WeaponDef } from './data'
 import { CRIT_MULTIPLIER, TRAIT_REROLLS, boosted, coinBonus, critChance, leavesFire, levelUp, reloadTime, shotCount } from './traits'
 import type { Trait } from './traits'
+import { newUpgrades } from './upgrades'
+import type { Upgrades } from './upgrades'
 
 export type Enemy = {
   id: number
@@ -44,6 +46,9 @@ export type Game = {
   items: Item[]
   shop: Shop
   open: Set<number>
+  unlocks: number
+  upgrades: Upgrades
+  cityDebt: number
   weapons: WeaponDef[]
   reloads: number[]
   enemies: Enemy[]
@@ -77,6 +82,9 @@ export function newGame(): Game {
     items: [starter],
     shop: newShop(),
     open: initialOpen(),
+    unlocks: 0,
+    upgrades: newUpgrades(),
+    cityDebt: 0,
     weapons: [],
     reloads: [],
     enemies: [],
@@ -90,7 +98,7 @@ export function newGame(): Game {
 }
 
 export function startWave(g: Game) {
-  if (g.phase !== 'ready') return
+  if (g.phase !== 'ready' || g.unlocks > 0) return
   g.phase = 'fighting'
   g.queue = waveQueue(g.wave)
   g.spawnIn = 0
@@ -235,6 +243,7 @@ export function step(g: Game, dt: number) {
     g.fires = []
     if (g.wave >= WAVE_COUNT) g.phase = 'won'
     else {
+      g.unlocks += unlocksAfter(g.wave)
       g.wave++
       g.phase = 'ready'
       stock(g)

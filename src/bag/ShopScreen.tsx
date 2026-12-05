@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
-import { EXPELS, FREE_REROLLS, ITEMS, MAX_REROLLS, SIZE, TIERS, canExpel, canMerge, canPlace, canReroll, cellKey, itemAt, merge, occupied, rerollCost, rotate, shapeCells } from './bag'
+import { EXPELS, FREE_REROLLS, ITEMS, MAX_REROLLS, SIZE, TIERS, canExpel, canMerge, canPlace, canReroll, canUnlock, cellKey, itemAt, merge, occupied, rerollCost, rotate, shapeCells } from './bag'
 import type { Cell, Item, Shop } from './bag'
+import UpgradePanel from './UpgradePanel'
+import type { UpgradeId, Upgrades } from '../battle/upgrades'
 import './shop.css'
 
 type Drag = { uid: number; rot: number; grab: Cell; startX: number; startY: number; x: number; y: number; moved: boolean }
@@ -13,6 +15,11 @@ type Props = {
   shop: Shop
   items: Item[]
   open: Set<number>
+  unlocks: number
+  upgrades: Upgrades
+  onUnlock: (x: number, y: number) => void
+  onBuyUpgrade: (id: UpgradeId) => void
+  onResetUpgrades: () => void
   onChange: (items: Item[]) => void
   onReroll: () => void
   onExpel: (uid: number) => void
@@ -46,12 +53,13 @@ function Shape({ item, style, className = '', ...rest }: { item: Item; style?: C
   )
 }
 
-export default function ShopScreen({ wave, waves, coin, shop, items, open, onChange, onReroll, onExpel, onToggleEndless, onStart }: Props) {
+export default function ShopScreen({ wave, waves, coin, shop, items, open, unlocks, upgrades, onUnlock, onBuyUpgrade, onResetUpgrades, onChange, onReroll, onExpel, onToggleEndless, onStart }: Props) {
   const grid = useRef<HTMLDivElement>(null)
   const shelf = useRef<HTMLDivElement>(null)
   const pointer = useRef('mouse')
   const [selected, setSelected] = useState<number | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
+  const [upgrading, setUpgrading] = useState(false)
   const dragRef = useRef(drag)
   const latest = useRef({ items, selected })
   latest.current = { items, selected }
@@ -129,6 +137,11 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, onCha
     }
     const cancel = () => update(null)
     const key = (e: KeyboardEvent) => {
+      if (upgrading) {
+        if (e.key === 'Escape') setUpgrading(false)
+        // 面板開啟時 Enter 只留給聚焦中的按鈕
+        return
+      }
       if (e.code === 'KeyR' && !e.repeat) turn()
       else if (e.key === 'Enter') onStart()
       else return
@@ -183,7 +196,14 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, onCha
         {Array.from({ length: SIZE * SIZE }, (_, i) => {
           const target = preview?.cells.some((c) => c.x >= 0 && c.x < SIZE && cellKey(c.x, c.y) === i)
           const state = target ? (preview!.ok ? 'ok' : 'bad') : ''
-          return <b key={i} className={`${open.has(i) ? 'open' : ''} ${state}`}>{open.has(i) ? '' : '＋'}</b>
+          const x = i % SIZE
+          const y = Math.floor(i / SIZE)
+          const next = unlocks > 0 && canUnlock(open, x, y)
+          return (
+            <b key={i} className={`${open.has(i) ? 'open' : ''} ${next ? 'next' : ''} ${state}`} onClick={next ? () => onUnlock(x, y) : undefined}>
+              {open.has(i) ? '' : '＋'}
+            </b>
+          )
         })}
         {items.filter((i) => i.pos).map((item) => (
           <Shape key={item.uid} item={item} className={className(item)} onPointerDown={press} style={{ '--px': item.pos!.x, '--py': item.pos!.y } as CSSProperties} />
@@ -207,9 +227,16 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, onCha
         <button onClick={onReroll} disabled={!canReroll(coin, shop)}>
           換一批貨<small>{rerollNote}</small>
         </button>
+        <button onClick={() => setUpgrading(true)}>
+          強化<small>銅錢加成</small>
+        </button>
       </div>
 
-      <button className="primary" onClick={onStart}>擊鼓迎敵</button>
+      <button className="primary" onClick={onStart} disabled={unlocks > 0}>
+        {unlocks > 0 ? `尚需啟封 ${unlocks} 格` : '擊鼓迎敵'}
+      </button>
+
+      {upgrading && <UpgradePanel coin={coin} upgrades={upgrades} onBuy={onBuyUpgrade} onReset={onResetUpgrades} onClose={() => setUpgrading(false)} />}
 
       {dragging && (
         <Shape

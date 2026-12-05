@@ -1,11 +1,12 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
-import { expel, reroll } from '../bag/bag'
+import { expel, reroll, unlock } from '../bag/bag'
 import ShopScreen from '../bag/ShopScreen'
 import { EnemyArt, Hero, Road, Wall } from './art'
 import { ENEMIES, FIELD, WAVE_COUNT } from './data'
 import { newGame, startWave, step } from './sim'
 import TraitPicker from './TraitPicker'
 import { expNeeded, pickTrait, reloadTime, rerollTraits } from './traits'
+import { buyUpgrade, resetUpgrades } from './upgrades'
 import './battle.css'
 
 export default function BattleScreen() {
@@ -66,6 +67,20 @@ export default function BattleScreen() {
         shop={g.shop}
         items={g.items}
         open={g.open}
+        unlocks={g.unlocks}
+        upgrades={g.upgrades}
+        onUnlock={(x, y) => {
+          unlock(g, x, y)
+          redraw()
+        }}
+        onBuyUpgrade={(id) => {
+          buyUpgrade(g, id)
+          redraw()
+        }}
+        onResetUpgrades={() => {
+          resetUpgrades(g)
+          redraw()
+        }}
         onChange={(items) => {
           g.items = items
           redraw()

@@ -2,6 +2,7 @@ import { ITEMS } from '../bag/bag'
 import { CITY_HP } from './data'
 import type { Tag, WeaponDef } from './data'
 import type { Game } from './sim'
+import { upgradeBonus } from './upgrades'
 
 export const ROMAN = ['I', 'II', 'III']
 export const TRAIT_REROLLS = 3
@@ -41,14 +42,15 @@ const values = (g: Game, id: GeneralId) =>
 
 const total = (g: Game, id: GeneralId) => values(g, id).reduce((a, b) => a + b, 0)
 
-export const coinBonus = (g: Game) => total(g, 'coin')
+export const coinBonus = (g: Game) => total(g, 'coin') + upgradeBonus(g, 'coin')
 export const critChance = (g: Game) => total(g, 'crit')
-export const reloadTime = (g: Game, w: WeaponDef) => values(g, 'reload').reduce((r, v) => r * (1 - v), w.reload)
+export const reloadTime = (g: Game, w: WeaponDef) =>
+  values(g, 'reload').reduce((r, v) => r * (1 - v), w.reload * (1 - upgradeBonus(g, 'reload')))
 export const shotCount = (g: Game, w: WeaponDef) => (w.tag === '普通' && has(g, 'volley') ? 2 : 1)
 export const leavesFire = (g: Game, w: WeaponDef) => w.tag === '範圍' && has(g, 'ember')
 
 export function boosted(g: Game, w: WeaponDef): WeaponDef {
-  const bonus = 1 + total(g, 'damage') + (w.tag === '普通' && has(g, 'pierce') ? 0.3 : 0)
+  const bonus = 1 + total(g, 'damage') + upgradeBonus(g, 'damage') + (w.tag === '普通' && has(g, 'pierce') ? 0.3 : 0)
   return { ...w, attack: w.attack * bonus, blast: w.blast && w.blast * (has(g, 'wide') ? 1.35 : 1) }
 }
 
