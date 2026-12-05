@@ -56,6 +56,9 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
   const pointer = useRef('mouse')
   const [selected, setSelected] = useState<number | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
+  const [merged, setMerged] = useState<number | null>(null)
+  const [unsealed, setUnsealed] = useState<number | null>(null)
+  const [restock, setRestock] = useState(0)
   const dragRef = useRef(drag)
   const latest = useRef({ items, selected })
   latest.current = { items, selected }
@@ -76,7 +79,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
       const x = Math.floor(((d.x - g.left) / g.width) * SIZE)
       const y = Math.floor(((d.y - g.top) / g.height) * SIZE)
       const target = itemAt(list, x, y)
-      if (target && canMerge(item, target)) return { items: merge(list, item, target), cells: occupied(target), ok: true, uid: target.uid }
+      if (target && canMerge(item, target)) return { items: merge(list, item, target), cells: occupied(target), ok: true, uid: target.uid, merged: true }
       const moved: Item = { ...item, rot: d.rot, pos: { x: x - d.grab.x, y: y - d.grab.y } }
       const ok = canPlace(list, open, moved)
       return { items: ok ? list.map((i) => (i.uid === d.uid ? moved : i)) : null, cells: occupied(moved), ok, uid: d.uid }
@@ -84,7 +87,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
     if (inside(s)) {
       const under = document.elementsFromPoint(d.x, d.y).map((el) => Number((el as HTMLElement).dataset.uid))
       const target = list.find((i) => !i.pos && under.includes(i.uid) && canMerge(item, i))
-      if (target) return { items: merge(list, item, target), cells: [], ok: true, uid: target.uid }
+      if (target) return { items: merge(list, item, target), cells: [], ok: true, uid: target.uid, merged: true }
       const moved: Item = { ...item, rot: d.rot, pos: null }
       return { items: list.map((i) => (i.uid === d.uid ? moved : i)), cells: [], ok: true, uid: d.uid }
     }
@@ -105,6 +108,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
   const press = (e: ReactPointerEvent<HTMLElement>) => {
     pointer.current = e.pointerType
     if (e.button !== 0 || dragRef.current) return
+    setMerged(null)
     const { uid, dx, dy } = e.currentTarget.dataset
     const item = items.find((i) => i.uid === Number(uid))!
     update({ uid: item.uid, rot: item.rot, grab: { x: Number(dx), y: Number(dy) }, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, moved: false })
@@ -124,6 +128,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
         if (result?.items) {
           onChange(result.items)
           setSelected(result.uid)
+          if ('merged' in result) setMerged(result.uid)
         }
       } else if (latest.current.selected === d.uid) {
         onChange(rotate(latest.current.items, open, d.uid))
@@ -164,7 +169,8 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
   const dragging = drag?.moved ? drag : null
   const preview = dragging && grid.current ? resolve(dragging) : null
   const cell = grid.current ? grid.current.clientWidth / SIZE : 0
-  const className = (item: Item) => (dragging?.uid === item.uid ? 'lifted' : selected === item.uid ? 'selected' : '')
+  const className = (item: Item) =>
+    `${dragging?.uid === item.uid ? 'lifted' : selected === item.uid ? 'selected' : ''} ${merged === item.uid ? 'merged' : ''}`
 
   const picked = items.find((i) => i.uid === selected)
   const rerollNote = shop.endless
@@ -191,13 +197,20 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
           const y = Math.floor(i / SIZE)
           const next = unlocks > 0 && canUnlock(open, x, y)
           return (
-            <b key={i} className={`${open.has(i) ? 'open' : ''} ${next ? 'next' : ''} ${state}`} onClick={next ? () => onUnlock(x, y) : undefined}>
+            <b
+              key={i}
+              className={`${open.has(i) ? 'open' : ''} ${next ? 'next' : ''} ${unsealed === i ? 'unsealed' : ''} ${state}`}
+              onClick={next ? () => {
+                setUnsealed(i)
+                onUnlock(x, y)
+              } : undefined}
+            >
               {open.has(i) ? '' : '＋'}
             </b>
           )
         })}
         {items.filter((i) => i.pos).map((item) => (
-          <Shape key={item.uid} item={item} className={className(item)} onPointerDown={press} style={{ '--px': item.pos!.x, '--py': item.pos!.y } as CSSProperties} />
+          <Shape key={`${item.uid}-${item.tier}`} item={item} className={className(item)} onPointerDown={press} style={{ '--px': item.pos!.x, '--py': item.pos!.y } as CSSProperties} />
         ))}
       </div>
 
@@ -205,9 +218,9 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
         <h2>今日貨架</h2>
         <button onClick={onToggleEndless} disabled={wave > 1}>玩法：{shop.endless ? '暢玩' : '尋常'}</button>
       </div>
-      <div className="shelf" ref={shelf}>
+      <div key={restock} className="shelf" ref={shelf}>
         {items.filter((i) => !i.pos).map((item) => (
-          <Shape key={item.uid} item={item} className={className(item)} onPointerDown={press} />
+          <Shape key={`${item.uid}-${item.tier}`} item={item} className={className(item)} onPointerDown={press} />
         ))}
       </div>
 
@@ -215,7 +228,13 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
         <button onClick={() => onExpel(picked!.uid)} disabled={!picked || !canExpel(shop, picked)}>
           逐出兵器<small>餘 {EXPELS - shop.expelled.length}</small>
         </button>
-        <button onClick={onReroll} disabled={!canReroll(coin, shop)}>
+        <button
+          onClick={() => {
+            setRestock((n) => n + 1)
+            onReroll()
+          }}
+          disabled={!canReroll(coin, shop)}
+        >
           換一批貨<small>{rerollNote}</small>
         </button>
       </div>

@@ -182,3 +182,36 @@
 .shop .overlay.traits {
   z-index: 5;
 }
+
+.item.merged {
+  animation: promote 0.5s ease-out;
+}
+
+.item.merged i {
+  animation: gleam 0.7s ease-out;
+}
+
+@keyframes promote {
+  40% { scale: 1.15; }
+}
+
+@keyframes gleam {
+  0%, 30% { background: #fff8dc; box-shadow: 0 0 12px 4px #c9a24e; }
+}
+
+.box b.unsealed {
+  animation: unseal 0.5s ease-out;
+}
+
+@keyframes unseal {
+  0% { background: #9c3b2e; scale: 0.4; rotate: -20deg; }
+  60% { background: #d9bd7a; scale: 1.12; }
+}
+
+.shelf {
+  animation: restock 0.35s ease-out;
+}
+
+@keyframes restock {
+  from { opacity: 0; translate: 24px 0; }
+}
