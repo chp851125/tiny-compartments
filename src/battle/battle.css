@@ -135,11 +135,14 @@
   gap: 8px;
   margin: 0;
   padding: 0 8px 10px;
+  max-height: 112px;
+  overflow-y: auto;
   list-style: none;
 }
 
 .weapons li {
-  flex: 1;
+  flex: 1 0 30%;
+  box-sizing: border-box;
   padding: 6px;
   text-align: center;
   font-size: 13px;

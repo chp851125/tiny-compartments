@@ -4,7 +4,7 @@ import { expel, reroll, unlock } from '../bag/bag'
 import ShopScreen from '../bag/ShopScreen'
 import { EnemyArt, Hero, Road, Wall } from './art'
 import { BOSS_SETS, ENEMIES, FIELD, WAVE_COUNT } from './data'
-import { HEX_LIFE, RAGE_MAX, SWORD_LIFE, canUltimate, newGame, startWave, step, ultimate } from './sim'
+import { BEAM_LIFE, HEX_LIFE, RAGE_MAX, SWORD_LIFE, canUltimate, newGame, startWave, step, ultimate } from './sim'
 import TraitPicker from './TraitPicker'
 import { expNeeded, pickTrait, reloadTime, rerollTraits } from './traits'
 import { buyUpgrade, resetUpgrades } from './upgrades'
@@ -142,8 +142,33 @@ export default function BattleScreen() {
           })}
           <Wall />
           <Hero />
+          {g.flames.map((f) => (
+            <g key={f.id}>
+              <path d={`M${FIELD.width / 2} ${FIELD.wallY + 40}L${f.x} ${f.y}`} stroke="#e2503f" strokeWidth={10} strokeLinecap="round" strokeDasharray="14 12" strokeDashoffset={-f.age * 120} />
+              <circle cx={f.x} cy={f.y} r={f.weapon.blast! * (0.8 + 0.2 * Math.sin(f.age * 25))} fill="#e2503f" stroke="#ffd96a" strokeWidth={6} opacity={0.6} />
+            </g>
+          ))}
+          {g.beams.map((b) => (
+            <g key={b.id} opacity={1 - b.age / BEAM_LIFE} fill="none" strokeLinecap="round">
+              <path d={`M${FIELD.width / 2} ${FIELD.wallY + 60}L${b.x} ${b.y}`} stroke="#3b2418" strokeWidth={16} />
+              <path d={`M${FIELD.width / 2} ${FIELD.wallY + 60}L${b.x} ${b.y}`} stroke="#ffd96a" strokeWidth={9} />
+            </g>
+          ))}
+          {g.flyers.map((f) =>
+            f.weapon.mode === 'blade' ? (
+              <path key={f.id} d="M0 -15L5 -5L15 0L5 5L0 15L-5 5L-15 0L-5 -5Z" fill="#f6e5bd" stroke="#3b2418" strokeWidth={3} strokeLinejoin="round"
+                transform={`translate(${f.x} ${f.y}) rotate(${f.age * 900})`} />
+            ) : (
+              <g key={f.id} transform={`translate(${f.x} ${f.y}) rotate(${(Math.atan2(f.vy, f.vx) * 180) / Math.PI})`}>
+                <path d="M-34 0H6" stroke="#3b2418" strokeWidth={5} strokeLinecap="round" />
+                <path d="M4 -8L20 0L4 8Z" fill="#e2503f" stroke="#3b2418" strokeWidth={2} />
+              </g>
+            ),
+          )}
           {g.shots.map((s) =>
-            s.weapon.blast ? (
+            s.delay > 0 ? null : s.weapon.random ? (
+              <path key={s.id} d="M0 -8Q4 -4 16 -10Q12 4 4 6L0 12L-4 6Q-12 4 -16 -10Q-4 -4 0 -8Z" fill="#e2503f" stroke="#3b2418" strokeWidth={3} strokeLinejoin="round" transform={`translate(${s.x} ${s.y})`} />
+            ) : s.weapon.blast ? (
               <circle key={s.id} cx={s.x} cy={s.y} r={9} fill="#3b2418" stroke="#ffd96a" strokeWidth={3} />
             ) : (
               <g key={s.id} transform={`translate(${s.x} ${s.y}) rotate(${(Math.atan2(s.ty - s.y, s.tx - s.x) * 180) / Math.PI})`}>

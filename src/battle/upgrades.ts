@@ -24,28 +24,32 @@ export const spentOnUpgrades = (upgrades: Upgrades) =>
 
 const cityGain = (level: number) => (level * CITY_HP * UPGRADES.city.value) / 100
 
+// 增減城防上限；扣減時城防至少留 1，不足的部分記帳，避免卸下再裝回變成回血
+export function shiftCity(g: Game, amount: number) {
+  if (amount >= 0) {
+    const repaid = Math.min(amount, g.cityDebt)
+    g.cityDebt -= repaid
+    g.cityMax += amount
+    g.cityHp += amount - repaid
+    return
+  }
+  const hp = g.cityHp + amount
+  g.cityMax += amount
+  g.cityHp = Math.max(1, hp)
+  g.cityDebt += g.cityHp - hp
+}
+
 export function buyUpgrade(g: Game, id: UpgradeId) {
   const level = g.upgrades[id]
   if (g.phase !== 'ready' || level >= MAX_UPGRADE || g.coin < upgradeCost(level)) return
   g.coin -= upgradeCost(level)
   g.upgrades[id]++
-  if (id === 'city') {
-    const gain = cityGain(1)
-    const repaid = Math.min(gain, g.cityDebt)
-    g.cityDebt -= repaid
-    g.cityMax += gain
-    g.cityHp += gain - repaid
-  }
+  if (id === 'city') shiftCity(g, cityGain(1))
 }
 
 export function resetUpgrades(g: Game) {
   if (g.phase !== 'ready') return
   g.coin += spentOnUpgrades(g.upgrades)
-  const gain = cityGain(g.upgrades.city)
-  // 退款後城防至少留 1，不足的部分記帳，避免重置再買變成回血
-  const hp = g.cityHp - gain
-  g.cityMax -= gain
-  g.cityHp = Math.max(1, hp)
-  g.cityDebt += g.cityHp - hp
+  shiftCity(g, -cityGain(g.upgrades.city))
   g.upgrades = newUpgrades()
 }

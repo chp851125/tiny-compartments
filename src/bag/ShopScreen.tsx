@@ -33,7 +33,7 @@ function Shape({ item, style, className = '', ...rest }: { item: Item; style?: C
   const h = Math.max(...cells.map((c) => c.y)) + 1
   const has = (x: number, y: number) => cells.some((c) => c.x === x && c.y === y)
   return (
-    <div className={`item tier${item.tier} ${className}`} style={{ '--w': w, '--h': h, ...style } as CSSProperties}>
+    <div className={`item tier${item.tier} ${w === 1 ? 'narrow' : ''} ${className}`} style={{ '--w': w, '--h': h, ...style } as CSSProperties}>
       {cells.map((c) => (
         <i
           key={`${c.x},${c.y}`}

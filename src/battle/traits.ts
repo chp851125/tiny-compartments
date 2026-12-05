@@ -1,4 +1,4 @@
-import { ITEMS } from '../bag/bag'
+import { ITEMS, auxTotal } from '../bag/bag'
 import { CITY_HP } from './data'
 import type { Tag, WeaponDef } from './data'
 import type { Game } from './sim'
@@ -25,6 +25,10 @@ export const SPECIAL = {
   pierce: { name: '破甲', tag: '普通', text: '普通兵器傷害 +30%' },
   wide: { name: '擴爆', tag: '範圍', text: '爆炸半徑 +35%' },
   ember: { name: '餘燼', tag: '範圍', text: '爆炸後留下火地' },
+  lance: { name: '貫日', tag: '穿透', text: '穿透兵器傷害 +30%' },
+  twin: { name: '雙矢', tag: '穿透', text: '穿透兵器多射 1 發' },
+  spirit: { name: '增靈', tag: '召喚', text: '召喚兵器多出擊 1 次' },
+  rally: { name: '催陣', tag: '召喚', text: '召喚兵器裝填時間 −20%' },
 } satisfies Record<string, Special>
 
 type GeneralId = keyof typeof GENERAL
@@ -42,15 +46,22 @@ const values = (g: Game, id: GeneralId) =>
 
 const total = (g: Game, id: GeneralId) => values(g, id).reduce((a, b) => a + b, 0)
 
-export const coinBonus = (g: Game) => total(g, 'coin') + upgradeBonus(g, 'coin')
-export const critChance = (g: Game) => total(g, 'crit')
+const hasFor = (g: Game, w: WeaponDef, ids: Partial<Record<Tag, SpecialId>>) => {
+  const id = ids[w.tag]
+  return !!id && has(g, id)
+}
+
+export const coinBonus = (g: Game) => total(g, 'coin') + upgradeBonus(g, 'coin') + auxTotal(g.items, 'coin')
+export const critChance = (g: Game) => total(g, 'crit') + auxTotal(g.items, 'crit')
+export const critMultiplier = (g: Game) => CRIT_MULTIPLIER + auxTotal(g.items, 'critDamage')
 export const reloadTime = (g: Game, w: WeaponDef) =>
-  values(g, 'reload').reduce((r, v) => r * (1 - v), w.reload * (1 - upgradeBonus(g, 'reload')))
-export const shotCount = (g: Game, w: WeaponDef) => (w.tag === '普通' && has(g, 'volley') ? 2 : 1)
+  values(g, 'reload').reduce((r, v) => r * (1 - v), w.reload * (1 - upgradeBonus(g, 'reload')) * (hasFor(g, w, { 召喚: 'rally' }) ? 0.8 : 1))
+export const shotCount = (g: Game, w: WeaponDef) => (hasFor(g, w, { 普通: 'volley', 穿透: 'twin', 召喚: 'spirit' }) ? 2 : 1)
 export const leavesFire = (g: Game, w: WeaponDef) => w.tag === '範圍' && has(g, 'ember')
 
 export function boosted(g: Game, w: WeaponDef): WeaponDef {
-  const bonus = 1 + total(g, 'damage') + upgradeBonus(g, 'damage') + (w.tag === '普通' && has(g, 'pierce') ? 0.3 : 0)
+  const special = hasFor(g, w, { 普通: 'pierce', 穿透: 'lance' }) ? 0.3 : 0
+  const bonus = 1 + total(g, 'damage') + upgradeBonus(g, 'damage') + auxTotal(g.items, 'damage') + special
   return { ...w, attack: w.attack * bonus, blast: w.blast && w.blast * (has(g, 'wide') ? 1.35 : 1) }
 }
 
@@ -58,7 +69,7 @@ function roll(g: Game): Trait[] {
   const tags = new Set(g.items.filter((i) => i.pos).map((i) => ITEMS[i.kind].tag))
   const pool: (GeneralId | SpecialId)[] = [
     ...(Object.keys(GENERAL) as GeneralId[]),
-    ...(Object.keys(SPECIAL) as SpecialId[]).filter((id) => tags.has(SPECIAL[id].tag) && !has(g, id)),
+    ...(Object.keys(SPECIAL) as SpecialId[]).filter((id) => tags.has(SPECIAL[id].tag as Tag) && !has(g, id)),
   ]
   return Array.from({ length: 3 }, (): Trait => {
     const [id] = pool.splice(Math.floor(Math.random() * pool.length), 1)

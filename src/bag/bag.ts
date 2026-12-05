@@ -4,13 +4,41 @@ export const SIZE = 9
 export const TIERS = ['凡', '良', '珍', '神']
 const TIER_ATTACK = [1, 1.6, 2.4, 3.5]
 
-type ItemDef = Omit<WeaponDef, 'id'> & { shape: string }
+type Skills = Partial<Omit<WeaponDef, 'id' | 'name' | 'tag'>>
+type ItemDef = Omit<WeaponDef, 'id'> & { shape: string; rare?: Skills; divine?: Skills }
+// 輔助物數值依品階：凡、良、珍、神
+type AuxStat = 'damage' | 'crit' | 'critDamage' | 'city' | 'repair' | 'reflect' | 'coin' | 'exp'
+type AuxDef = { name: string; tag: '輔助'; shape: string; aux: Partial<Record<AuxStat, number[]>> }
 
-export const ITEMS = {
-  sleeve: { name: '袖箭匣', tag: '普通', shape: '##/#.', attack: 22, reload: 3.5, range: '中' },
-  crossbow: { name: '連弩', tag: '普通', shape: '###/.#.', attack: 18, reload: 5, range: '中' },
-  cannon: { name: '轟天炮', tag: '範圍', shape: '###/##.', attack: 18, reload: 5, range: '近', blast: 60 },
+// rare 於珍階、divine 於神階追加
+const WEAPONS = {
+  sleeve: { name: '袖箭匣', tag: '普通', shape: '##/#.', attack: 22, reload: 3.5, range: '中', count: 2, hit: 0.6, rare: { vuln: 4 } },
+  crossbow: { name: '連弩', tag: '普通', shape: '###/.#.', attack: 18, reload: 5, range: '中', count: 3, hit: 0.45, rare: { critEvery: 4 } },
+  shotgun: { name: '散子銃', tag: '普通', shape: '###/#..', attack: 14, reload: 4, range: '近', count: 3, hit: 0.7, fan: true, knock: 16, rare: { blast: 30 } },
+  repeater: { name: '機關匣弩', tag: '普通', shape: '####/.##.', attack: 20, reload: 6, range: '中', count: 5, hit: 0.35, rare: { ramp: 0.02 } },
+  cannon: { name: '轟天炮', tag: '範圍', shape: '###/##.', attack: 18, reload: 5, range: '近', blast: 60, rare: { vuln: 4 }, divine: { cluster: 3 } },
+  flamer: { name: '噴火筒', tag: '範圍', shape: '#/#/##', attack: 6, reload: 6, range: '近', mode: 'flame', blast: 45, rare: { ground: true } },
+  bomb: { name: '震天雷', tag: '範圍', shape: '##/##', attack: 20, reload: 4, range: '中', blast: 55, rare: { slow: 2.5 }, divine: { stun: 1 } },
+  skybow: { name: '穿雲弩', tag: '穿透', shape: '###/.#./.#.', attack: 18, reload: 6, range: '遠', mode: 'line', rare: { ricochet: true }, divine: { count: 3 } },
+  longgun: { name: '長桿火銃', tag: '穿透', shape: '#####', attack: 28, reload: 8, range: '遠', mode: 'line', rare: { vuln: 4 }, divine: { burn: 3 } },
+  thunder: { name: '雷光筒', tag: '穿透', shape: '####/#...', attack: 28, reload: 7, range: '遠', mode: 'beam', rare: { knock: 40 }, divine: { stun: 0.8 } },
+  crow: { name: '火鴉箱', tag: '召喚', shape: '###/###', attack: 25, reload: 7, range: '遠', random: true, blast: 45, rare: { cluster: 2 } },
+  puppet: { name: '機關雙銃偶', tag: '召喚', shape: '##./.##', attack: 10, reload: 4, range: '近', count: 4, hit: 0.7, rare: { blast: 30 }, divine: { vuln: 4 } },
+  blade: { name: '迴旋飛刃', tag: '召喚', shape: '.#./###/.#.', attack: 8, reload: 4, range: '中', mode: 'blade', rare: { slow: 2 } },
 } satisfies Record<string, ItemDef>
+
+const AUX = {
+  whetstone: { name: '磨刀石', tag: '輔助', shape: '#/#', aux: { crit: [0.1, 0.15, 0.2, 0.25] } },
+  furnace: { name: '赤陽丹爐', tag: '輔助', shape: '#/#', aux: { damage: [0.1, 0.2, 0.3, 0.4], city: [-0.04, -0.08, -0.12, -0.16] } },
+  scope: { name: '千里鏡', tag: '輔助', shape: '##', aux: { critDamage: [0.12, 0.18, 0.24, 0.3] } },
+  bracer: { name: '護腕機括', tag: '輔助', shape: '##/#.', aux: { damage: [0.05, 0.1, 0.15, 0.2] } },
+  toolbox: { name: '工匠箱', tag: '輔助', shape: '##/##', aux: { repair: [100, 150, 200, 250] } },
+  barricade: { name: '拒馬', tag: '輔助', shape: '###', aux: { city: [0.2, 0.25, 0.3, 0.35], reflect: [0, 0, 0, 0.5] } },
+  jade: { name: '翡翠', tag: '輔助', shape: '#', aux: { coin: [0.05, 0.1, 0.15, 0.2] } },
+  scroll: { name: '兵法殘卷', tag: '輔助', shape: '#', aux: { exp: [0.1, 0.2, 0.3, 0.4] } },
+} satisfies Record<string, AuxDef>
+
+export const ITEMS = { ...WEAPONS, ...AUX }
 
 export type ItemKind = keyof typeof ITEMS
 export type Cell = { x: number; y: number }
@@ -67,12 +95,15 @@ export function rotate(items: Item[], open: Set<number>, uid: number) {
 }
 
 export const equipped = (items: Item[]): WeaponDef[] =>
-  items
-    .filter((i) => i.pos)
-    .map((i) => {
-      const { shape: _, ...def }: ItemDef = ITEMS[i.kind]
-      return { ...def, id: String(i.uid), name: `${TIERS[i.tier]}・${def.name}`, attack: Math.round(def.attack * TIER_ATTACK[i.tier]) }
-    })
+  items.flatMap((i) => {
+    if (!i.pos || !(i.kind in WEAPONS)) return []
+    const { shape: _, rare, divine, ...def }: ItemDef = WEAPONS[i.kind as keyof typeof WEAPONS]
+    const w = { ...def, ...(i.tier >= 2 ? rare : {}), ...(i.tier >= 3 ? divine : {}) }
+    return [{ ...w, id: String(i.uid), name: `${TIERS[i.tier]}・${w.name}`, attack: Math.round(w.attack * TIER_ATTACK[i.tier]) }]
+  })
+
+export const auxTotal = (items: Item[], stat: AuxStat) =>
+  items.reduce((sum, i) => sum + (i.pos && i.kind in AUX ? ((AUX[i.kind as keyof typeof AUX] as AuxDef).aux[stat]?.[i.tier] ?? 0) : 0), 0)
 
 const UNLOCK_WAVES = [2, 4, 6, 8]
 const UNLOCK_POINTS = 4
