@@ -1,0 +1,229 @@
+/* 工筆重彩介面：絹本底、紅漆、描金、紫檀。於各畫面樣式之後載入 */
+:root {
+  --line: #2a1a12;
+  --gilt: #c9a24e;
+  --gilt-light: #fbe8a6;
+  --silk: linear-gradient(#f8f0da, #eadcb9);
+  --gold: linear-gradient(#fbe8a6, #dcb65c 55%, #ac802e);
+  --lac: linear-gradient(#c4503a, #9b3025 55%, #661d16);
+  --rosewood: linear-gradient(#5a352a, #33201a);
+}
+
+body {
+  color: var(--line);
+  background: radial-gradient(circle at 50% 30%, #4a2c22, #1d120e);
+}
+
+.app,
+.panel {
+  background: var(--silk);
+}
+
+.battle button {
+  color: var(--line);
+  background: var(--gold);
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #fff3c4, 0 2px 0 var(--line);
+}
+
+.battle button:not(:disabled):active {
+  translate: 0 1px;
+  box-shadow: inset 0 0 0 1px #fff3c4;
+}
+
+.battle .primary,
+.battle button.on,
+.battle .ultimate:not(:disabled) {
+  color: var(--gilt-light);
+  background: var(--lac);
+  box-shadow: inset 0 0 0 2px var(--gilt), 0 3px 0 var(--line);
+  text-shadow: 0 1px 2px var(--line);
+}
+
+.battle .ultimate:disabled {
+  background: linear-gradient(to top, #dcb65c var(--charge), #8d8278 var(--charge));
+  box-shadow: inset 0 0 0 3px #fff3c455, 0 3px 0 var(--line);
+}
+
+.battle .ultimate:not(:disabled) {
+  box-shadow: inset 0 0 0 3px var(--gilt), 0 0 14px 4px #ffd98a;
+}
+
+.stats,
+.panel nav {
+  color: var(--gilt-light);
+  background: var(--lac);
+  border-bottom: 3px solid var(--gilt);
+  box-shadow: 0 2px 0 var(--line);
+}
+
+.stats h1 {
+  text-shadow: 0 2px 0 var(--line);
+}
+
+.stats {
+  position: relative;
+  z-index: 1;
+}
+
+.city {
+  background: var(--rosewood);
+  border-color: var(--line);
+  box-shadow: 0 0 0 2px var(--gilt);
+}
+
+.city div {
+  background: var(--lac);
+  box-shadow: inset 0 3px 0 #ffffff40;
+}
+
+.city span {
+  color: var(--gilt-light);
+  text-shadow: 0 1px 2px var(--line);
+}
+
+.weapons li {
+  box-shadow: inset 0 0 0 1px #fff3c4, 0 2px 0 var(--line);
+}
+
+.reload {
+  background: #4a2c22;
+}
+
+.reload div {
+  background: var(--gold);
+}
+
+.battle .trait {
+  background: var(--silk);
+}
+
+.battle .trait.rank1 {
+  background: linear-gradient(#dbeaf0, #a9c5d4);
+}
+
+.battle .trait.rank2 {
+  background: linear-gradient(#ecdff0, #c4aacd);
+}
+
+.battle .trait.special {
+  background: var(--gold);
+}
+
+.panel li {
+  background: var(--silk);
+  border-color: var(--line);
+  box-shadow: inset 0 0 0 2px #c9a24e99;
+}
+
+.panel li.total {
+  background: var(--gold);
+}
+
+.panel li[class^='tier'] > svg {
+  background: var(--tier);
+}
+
+.panel article h3 {
+  padding-left: 8px;
+  border-left: 5px solid #9b3025;
+}
+
+.info h3 small {
+  color: #9b3025;
+}
+
+.info .boost {
+  color: #2f5470;
+}
+
+.weapon-table th {
+  color: var(--gilt-light);
+  background: var(--lac);
+}
+
+.weapon-table td {
+  background: #fbf5e4;
+}
+
+.weapon-table th,
+.weapon-table td {
+  border-color: #8a621c;
+}
+
+.app.menu {
+  background: radial-gradient(circle at 50% 22%, #fffaeb, #eadcb9 70%, #d8c294);
+}
+
+.app.menu::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 3px double #a87c2c;
+  outline: 1px solid #a5352a;
+  outline-offset: 4px;
+  pointer-events: none;
+}
+
+.menu h1 {
+  color: #8f2a20;
+  text-shadow: 0 2px 0 var(--gilt-light), 0 4px 0 #2a1a1255;
+}
+
+.tier0 { --tier: linear-gradient(#f1e6c9, #d3c29d); }
+.tier1 { --tier: linear-gradient(#c8deea, #82a6bd); }
+.tier2 { --tier: linear-gradient(#ddc8e6, #a280b0); }
+.tier3 { --tier: linear-gradient(#fdeeb4, #d4a544); }
+
+.box {
+  background: #33201a;
+  outline: 3px solid var(--gilt);
+  box-shadow: 0 0 0 5px var(--line);
+}
+
+.box b {
+  color: #c9a24e;
+  background: var(--rosewood);
+  border-color: #1d120e;
+  opacity: 0.88;
+}
+
+.box b.open {
+  background: var(--silk);
+  border-color: #bfa56c;
+  opacity: 1;
+}
+
+.box b.next {
+  color: var(--line);
+  background: var(--gold);
+  opacity: 1;
+}
+
+.box b.ok {
+  background: linear-gradient(#bfe3cd, #6faa8c);
+}
+
+.box b.bad {
+  background: var(--lac);
+}
+
+.shop .title h2 {
+  border-left: 5px solid #9b3025;
+}
+
+.shelf,
+.shop .detail {
+  background: var(--silk);
+  border-color: var(--line);
+  box-shadow: inset 0 0 0 3px #c9a24eaa;
+}
+
+.item.selected i {
+  border-color: #b8301f;
+}
+
+.item.selected {
+  filter: drop-shadow(0 0 3px #e0442c);
+}
