@@ -8,7 +8,7 @@ type Props = {
   onReroll: () => void
 }
 
-function describe(t: Trait) {
+export function describe(t: Trait) {
   if (!isGeneral(t)) return { ...SPECIAL[t.id], badge: '專屬' }
   const def = GENERAL[t.id]
   return { name: def.name, text: def.text(def.values[t.tier]), badge: ROMAN[t.tier] }

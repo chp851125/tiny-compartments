@@ -13,7 +13,8 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(9, 1fr);
-  margin: 8px;
+  width: min(100% - 16px, 44dvh);
+  margin: 8px auto;
   aspect-ratio: 1;
   flex: none;
   background: #3f3a33;
@@ -142,7 +143,7 @@
   flex-wrap: wrap;
   align-content: flex-start;
   gap: 12px;
-  min-height: 96px;
+  min-height: 72px;
   margin: 6px 8px;
   padding: 10px;
   overflow: auto;
@@ -175,8 +176,17 @@
   margin: 0 8px 10px;
 }
 
-.app.shop {
+.app.battle.shop {
   position: relative;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.shop > .stats,
+.shop > .title,
+.shop > .actions,
+.shop > .primary {
+  flex: none;
 }
 
 .shop .overlay.traits {
@@ -214,4 +224,29 @@
 
 @keyframes restock {
   from { opacity: 0; translate: 24px 0; }
+}
+
+.shop .detail {
+  height: 92px;
+  flex: none;
+  margin: 0 8px 6px;
+  padding: 4px 8px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: #e2dac8;
+  border: 2px solid #23211e;
+  border-radius: 3px;
+}
+
+.shop .detail > p {
+  font-size: 14px;
+}
+
+.item.displaced {
+  opacity: 0.4;
+}
+
+.item.target i {
+  border-color: #9c3b2e;
+  cursor: crosshair;
 }

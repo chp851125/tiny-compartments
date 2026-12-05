@@ -2,7 +2,7 @@ import type { WeaponDef } from '../battle/data'
 
 export const SIZE = 9
 export const TIERS = ['凡', '良', '珍', '神']
-const TIER_ATTACK = [1, 1.6, 2.4, 3.5]
+export const TIER_ATTACK = [1, 1.6, 2.4, 3.5]
 
 type Skills = Partial<Omit<WeaponDef, 'id' | 'name' | 'tag'>>
 type ItemDef = Omit<WeaponDef, 'id'> & { shape: string; rare?: Skills; divine?: Skills }
@@ -74,6 +74,14 @@ export function canPlace(items: Item[], open: Set<number>, item: Item) {
   })
 }
 
+// 拖放落點：超出啟封範圍回傳 null；壓到的其他物品移回貨架
+export function place(items: Item[], open: Set<number>, item: Item) {
+  const cells = occupied(item)
+  if (!canPlace([], open, item)) return null
+  const displaced = items.filter((i) => i.uid !== item.uid && occupied(i).some((o) => cells.some((c) => c.x === o.x && c.y === o.y))).map((i) => i.uid)
+  return { items: items.map((i) => (i.uid === item.uid ? item : displaced.includes(i.uid) ? { ...i, pos: null } : i)), displaced }
+}
+
 export const canMerge = (a: Item, b: Item) =>
   a.uid !== b.uid && a.kind === b.kind && a.tier === b.tier && a.tier < TIERS.length - 1
 
@@ -106,7 +114,7 @@ export const auxTotal = (items: Item[], stat: AuxStat) =>
   items.reduce((sum, i) => sum + (i.pos && i.kind in AUX ? ((AUX[i.kind as keyof typeof AUX] as AuxDef).aux[stat]?.[i.tier] ?? 0) : 0), 0)
 
 const UNLOCK_WAVES = [2, 4, 6, 8]
-const UNLOCK_POINTS = 4
+const UNLOCK_POINTS = 6
 
 export const unlocksAfter = (wave: number) => (UNLOCK_WAVES.includes(wave) ? UNLOCK_POINTS : 0)
 
@@ -126,14 +134,17 @@ export function unlock(s: { open: Set<number>; unlocks: number }, x: number, y: 
 }
 
 export const FREE_REROLLS = 3
-export const MAX_REROLLS = 10
-export const EXPELS = 2
+export const MAX_REROLLS = 20
+const EXPELS = 5
+const ENDLESS_EXPELS = Object.keys(WEAPONS).length - 1
 
-// endless 為暢玩：換一批貨免費且不限次數
+// endless 為無限模式：波次無限、換一批貨免費且不限次數、可逐出（兵器總數 − 1）種
 export type Shop = { rerolls: number; expelled: ItemKind[]; endless: boolean }
 type Store = { items: Item[]; coin: number; shop: Shop; nextId: number }
 
-export const newShop = (): Shop => ({ rerolls: 0, expelled: [], endless: false })
+export const newShop = (endless = false): Shop => ({ rerolls: 0, expelled: [], endless })
+
+export const expelsLeft = (shop: Shop) => (shop.endless ? ENDLESS_EXPELS : EXPELS) - shop.expelled.length
 
 export const rerollCost = (shop: Shop) =>
   shop.endless || shop.rerolls < FREE_REROLLS ? 0 : 10 + (shop.rerolls - FREE_REROLLS) * 5
@@ -154,7 +165,7 @@ export function reroll(s: Store) {
   stock(s)
 }
 
-export const canExpel = (shop: Shop, item: Item) => shop.expelled.length < EXPELS && !shop.expelled.includes(item.kind)
+export const canExpel = (shop: Shop, item: Item) => expelsLeft(shop) > 0 && !shop.expelled.includes(item.kind)
 
 // 移除選取的物品與貨架上的同名物品
 export function expel(s: Store, uid: number) {

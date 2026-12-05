@@ -1,0 +1,36 @@
+import { useState } from 'react'
+import DetailPanel from './battle/DetailPanel'
+import './battle/battle.css'
+
+export default function TitleScreen({ onStart }: { onStart: (endless: boolean) => void }) {
+  const [view, setView] = useState<'menu' | 'help' | 'codex'>('menu')
+  return (
+    <main className="app battle menu">
+      <h1>方寸之間</h1>
+      <p>整理藥匣，守住城關</p>
+      <button className="primary" onClick={() => onStart(false)}>尋常模式<small>守滿 10 波即勝</small></button>
+      <button className="primary" onClick={() => onStart(true)}>無限模式<small>波次無限・換貨不限次</small></button>
+      <button onClick={() => setView('help')}>玩法介紹</button>
+      <button onClick={() => setView('codex')}>兵器庫</button>
+      {view === 'codex' && <DetailPanel onClose={() => setView('menu')} />}
+      {view === 'help' && (
+        <div className="battle panel">
+          <nav><button onClick={() => setView('menu')}>關閉</button></nav>
+          <article>
+            <h3>目標</h3>
+            <p>敵人沿官道攻城，城防歸零即失敗。第 5 波有菁英，第 10 波有首領。</p>
+            <h3>兵器鋪</h3>
+            <p>每波結束開鋪。把貨架物品免費拖入藥匣即可裝備；下一波開始時貨架清空。</p>
+            <p>同名同階重疊可升階（凡→良→珍→神）。拖到其他物品上，被壓住的會移回貨架。</p>
+            <p>選取後再點一下可旋轉。第 2、4、6、8 波後各可啟封 6 格。</p>
+            <p>換一批貨：尋常模式 20 次，前 3 次免費。逐出兵器：先按「逐出兵器」再點物品，本局不再出現；尋常模式 5 次。</p>
+            <h3>戰鬥</h3>
+            <p>兵器自動攻擊。殺敵蓄氣，滿了可放絕招「萬劍齊發」。殺敵得經驗，升級時三選一特性。</p>
+            <h3>操作</h3>
+            <p>拖曳放置；滑鼠右鍵或 R 旋轉；Space 絕招；Tab 倍速；Enter 迎敵；Esc 開關詳情（持有兵器、特性、兵器庫）。</p>
+          </article>
+        </div>
+      )}
+    </main>
+  )
+}
