@@ -80,6 +80,30 @@
   border-radius: 50%;
 }
 
+.battle .ultimate,
+.battle .ultimate:disabled {
+  background: linear-gradient(to top, #ffd96a var(--charge), #b9b1a2 var(--charge));
+  opacity: 1;
+}
+
+.battle .ultimate:not(:disabled) {
+  color: #f6e5bd;
+  background: #e2503f;
+}
+
+.stun {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: #f6e5bd;
+  text-shadow: 0 2px 0 #3b2418;
+  pointer-events: none;
+}
+
 .city {
   position: relative;
   height: 24px;

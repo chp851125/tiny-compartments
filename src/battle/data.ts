@@ -17,21 +17,53 @@ export type WeaponDef = {
   blast?: number
 }
 
-export type EnemyKind = 'zombie' | 'wisp' | 'ox'
+export type EnemyKind = 'zombie' | 'hopper' | 'wisp' | 'priest' | 'ox' | 'oxGeneral' | 'zombieKing' | 'wispMother' | 'oxKing'
 
-export const ENEMIES: Record<
-  EnemyKind,
-  { hp: number; speed: number; damage: number; radius: number; exp: number; coin: number }
-> = {
-  zombie: { hp: 20, speed: 26, damage: 20, radius: 20, exp: 3, coin: 2 },
-  wisp: { hp: 12, speed: 42, damage: 12, radius: 16, exp: 2, coin: 2 },
-  ox: { hp: 60, speed: 18, damage: 45, radius: 28, exp: 8, coin: 6 },
+export type EnemyDef = {
+  hp: number
+  speed: number
+  damage: number
+  radius: number
+  exp: number
+  coin: number
+  boss?: string
+  dash?: { every: number; time: number; factor: number }
+  summon?: { every: number; kind: EnemyKind; count: number }
+  quake?: { every: number; stun: number }
+  split?: { kind: EnemyKind; count: number }
+  caster?: { distance: number; every: number; casts: number }
+  enrage?: number
+  explode?: boolean
 }
 
-export function waveQueue(wave: number): EnemyKind[] {
-  return Array.from({ length: 6 + wave * 2 }, (_, i): EnemyKind => {
+export const ENEMIES: Record<EnemyKind, EnemyDef> = {
+  zombie: { hp: 20, speed: 26, damage: 20, radius: 20, exp: 3, coin: 2 },
+  hopper: { hp: 20, speed: 20, damage: 20, radius: 20, exp: 3, coin: 2, dash: { every: 3, time: 0.35, factor: 7 } },
+  wisp: { hp: 12, speed: 42, damage: 36, radius: 16, exp: 2, coin: 2, explode: true },
+  // 施符次數用完才逼近城牆，避免短射程兵器永遠打不到
+  priest: { hp: 26, speed: 24, damage: 25, radius: 20, exp: 5, coin: 4, caster: { distance: 240, every: 3, casts: 5 } },
+  ox: { hp: 60, speed: 18, damage: 45, radius: 28, exp: 8, coin: 6 },
+  oxGeneral: { hp: 260, speed: 16, damage: 70, radius: 36, exp: 30, coin: 30, boss: '牛魔將', dash: { every: 5, time: 1.2, factor: 4 } },
+  wispMother: { hp: 230, speed: 18, damage: 60, radius: 34, exp: 30, coin: 30, boss: '鬼火母', split: { kind: 'wisp', count: 5 } },
+  zombieKing: { hp: 700, speed: 12, damage: 110, radius: 44, exp: 60, coin: 60, boss: '屍王', summon: { every: 6, kind: 'zombie', count: 2 }, enrage: 1.8 },
+  oxKing: { hp: 750, speed: 12, damage: 120, radius: 46, exp: 60, coin: 60, boss: '牛魔王', dash: { every: 7, time: 1, factor: 4 }, quake: { every: 8, stun: 2 } },
+}
+
+// 兩組菁英／首領逐局輪替
+export const BOSS_SETS: Record<number, EnemyKind>[] = [
+  { 5: 'oxGeneral', 10: 'zombieKing' },
+  { 5: 'wispMother', 10: 'oxKing' },
+]
+
+export function waveQueue(wave: number, bossSet: number): EnemyKind[] {
+  const queue = Array.from({ length: 6 + wave * 2 }, (_, i): EnemyKind => {
     if (wave >= 3 && i % 7 === 6) return 'ox'
+    if (wave >= 4 && i % 9 === 4) return 'priest'
     if (wave >= 2 && i % 3 === 2) return 'wisp'
+    if (wave >= 3 && i % 4 === 1) return 'hopper'
     return 'zombie'
   })
+  const boss = BOSS_SETS[bossSet][wave]
+  if (boss) queue.splice(Math.floor(queue.length / 2), 0, boss)
+  return queue
 }

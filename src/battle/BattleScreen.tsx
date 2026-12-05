@@ -1,9 +1,10 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { expel, reroll, unlock } from '../bag/bag'
 import ShopScreen from '../bag/ShopScreen'
 import { EnemyArt, Hero, Road, Wall } from './art'
-import { ENEMIES, FIELD, WAVE_COUNT } from './data'
-import { newGame, startWave, step } from './sim'
+import { BOSS_SETS, ENEMIES, FIELD, WAVE_COUNT } from './data'
+import { HEX_LIFE, RAGE_MAX, SWORD_LIFE, canUltimate, newGame, startWave, step, ultimate } from './sim'
 import TraitPicker from './TraitPicker'
 import { expNeeded, pickTrait, reloadTime, rerollTraits } from './traits'
 import { buyUpgrade, resetUpgrades } from './upgrades'
@@ -37,7 +38,7 @@ export default function BattleScreen() {
     redraw()
   }
   const restart = () => {
-    game.current = newGame()
+    game.current = newGame((game.current.bossSet + 1) % BOSS_SETS.length)
     setPaused(false)
     redraw()
   }
@@ -46,10 +47,15 @@ export default function BattleScreen() {
   }
   const toggleSpeed = () => setSpeed((s) => (s === 1 ? 2 : 1))
 
+  const unleash = () => {
+    if (!control.current.paused) ultimate(game.current)
+  }
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') togglePause()
       else if (e.key === 'Tab') toggleSpeed()
+      else if (e.code === 'Space' && game.current.phase === 'fighting') unleash()
       else return
       e.preventDefault()
     }
@@ -118,14 +124,17 @@ export default function BattleScreen() {
             <circle key={f.id} cx={f.x} cy={f.y} r={f.radius} fill="#e2503f" stroke="#ffd96a" strokeWidth={4} strokeDasharray="10 8" opacity={0.4} />
           ))}
           {[...g.enemies].sort((a, b) => a.y - b.y).map((e) => {
-            const r = ENEMIES[e.kind].radius
+            const { radius: r, boss } = ENEMIES[e.kind]
             return (
               <g key={e.id} transform={`translate(${e.x} ${e.y})`} opacity={Math.min(1, (e.y + r) / 60) * (e.hit ? 0.6 : 1)}>
                 <EnemyArt kind={e.kind} />
-                {e.hp < e.maxHp && (
+                {boss && (
+                  <text y={-r - 20} textAnchor="middle" fontSize={15} fontWeight={700} fill="#f6e5bd" stroke="#3b2418" strokeWidth={4} paintOrder="stroke">{boss}</text>
+                )}
+                {(boss || e.hp < e.maxHp) && (
                   <g>
                     <rect x={-r} y={-r - 14} width={r * 2} height={6} rx={3} fill="#3b2418" />
-                    <rect x={-r} y={-r - 14} width={(r * 2 * e.hp) / e.maxHp} height={6} rx={3} fill="#e2503f" />
+                    <rect x={-r} y={-r - 14} width={Math.max(0, (r * 2 * e.hp) / e.maxHp)} height={6} rx={3} fill="#e2503f" />
                   </g>
                 )}
               </g>
@@ -143,6 +152,19 @@ export default function BattleScreen() {
               </g>
             ),
           )}
+          {g.hexes.map((h) => {
+            const t = h.age / HEX_LIFE
+            return (
+              <rect key={h.id} x={-6} y={-11} width={12} height={22} fill="#ffd96a" stroke="#c8453a" strokeWidth={3}
+                transform={`translate(${h.x} ${h.y + (FIELD.wallY - h.y) * t}) rotate(${t * 360})`} />
+            )
+          })}
+          {g.swords.map((s) => (
+            <g key={s.id} transform={`translate(${s.x} ${s.y - Math.max(0, 1 - (s.age / SWORD_LIFE) * 2) * 140})`} opacity={Math.min(1, 2 - (s.age / SWORD_LIFE) * 2)}>
+              <path d="M-5 -34H5V0L0 10L-5 0Z" fill="#f6e5bd" stroke="#3b2418" strokeWidth={3} strokeLinejoin="round" />
+              <path d="M-12 -34H12M0 -34V-46" stroke="#e2503f" strokeWidth={5} strokeLinecap="round" />
+            </g>
+          ))}
           {g.blasts.map((b) => (
             <circle key={b.id} cx={b.x} cy={b.y} r={b.radius * (0.5 + b.age * 1.4)} fill="#ffd96a" stroke="#e2503f" strokeWidth={5} opacity={1 - b.age / 0.35} />
           ))}
@@ -159,7 +181,14 @@ export default function BattleScreen() {
             <button className="primary" onClick={togglePause}>續戰</button>
           </div>
         )}
-        <button className="ultimate" disabled>絕</button>
+        {g.stun > 0 && <p className="stun">震地！兵器停頓</p>}
+        <button
+          className="ultimate"
+          aria-label={`絕招 ${Math.floor((g.rage / RAGE_MAX) * 100)}%`}
+          style={{ '--charge': `${(g.rage / RAGE_MAX) * 100}%` } as CSSProperties}
+          disabled={paused || !canUltimate(g)}
+          onClick={unleash}
+        >絕</button>
         {g.offer && (
           <TraitPicker
             offer={g.offer}
