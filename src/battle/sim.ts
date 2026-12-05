@@ -2,6 +2,8 @@ import { equipped, initialOpen, newShop, stock } from '../bag/bag'
 import type { Item, Shop } from '../bag/bag'
 import { CITY_HP, ENEMIES, FIELD, RANGE, WAVE_COUNT, waveQueue } from './data'
 import type { EnemyKind, WeaponDef } from './data'
+import { CRIT_MULTIPLIER, TRAIT_REROLLS, boosted, coinBonus, critChance, leavesFire, levelUp, reloadTime, shotCount } from './traits'
+import type { Trait } from './traits'
 
 export type Enemy = {
   id: number
@@ -18,14 +20,25 @@ export type Shot = { id: number; weapon: WeaponDef; x: number; y: number; target
 
 export type Blast = { id: number; x: number; y: number; radius: number; age: number }
 
+export type Fire = { id: number; x: number; y: number; radius: number; damage: number; age: number; tick: number }
+
+const FIRE_LIFE = 3
+const FIRE_TICK = 0.5
+
 export type Phase = 'ready' | 'fighting' | 'won' | 'lost'
 
 export type Game = {
   phase: Phase
   wave: number
   cityHp: number
+  cityMax: number
+  level: number
   exp: number
   coin: number
+  coinPart: number
+  traits: Trait[]
+  offer: Trait[] | null
+  traitRerolls: number
   queue: EnemyKind[]
   spawnIn: number
   items: Item[]
@@ -36,6 +49,7 @@ export type Game = {
   enemies: Enemy[]
   shots: Shot[]
   blasts: Blast[]
+  fires: Fire[]
   nextId: number
 }
 
@@ -50,8 +64,14 @@ export function newGame(): Game {
     phase: 'ready',
     wave: 1,
     cityHp: CITY_HP,
+    cityMax: CITY_HP,
+    level: 0,
     exp: 0,
     coin: 0,
+    coinPart: 0,
+    traits: [],
+    offer: null,
+    traitRerolls: TRAIT_REROLLS,
     queue: [],
     spawnIn: 0,
     items: [starter],
@@ -62,6 +82,7 @@ export function newGame(): Game {
     enemies: [],
     shots: [],
     blasts: [],
+    fires: [],
     nextId: 2,
   }
   stock(game)
@@ -95,10 +116,10 @@ function spawn(g: Game) {
 }
 
 // 射程內最靠近城牆者
-function pickTarget(g: Game, weapon: WeaponDef) {
+function pickTarget(g: Game, weapon: WeaponDef, skip?: Enemy) {
   let best: Enemy | undefined
   for (const e of g.enemies) {
-    if (e.y < 0 || FIELD.wallY - e.y > RANGE[weapon.range]) continue
+    if (e === skip || e.y < 0 || FIELD.wallY - e.y > RANGE[weapon.range]) continue
     if (!best || e.y > best.y) best = e
   }
   return best
@@ -110,17 +131,31 @@ function damage(g: Game, e: Enemy, amount: number) {
   e.hit = 0.12
   if (e.hp <= 0) {
     g.exp += ENEMIES[e.kind].exp
-    g.coin += ENEMIES[e.kind].coin
+    g.coinPart += ENEMIES[e.kind].coin * (1 + coinBonus(g))
+    const whole = Math.floor(g.coinPart + 1e-6)
+    g.coin += whole
+    g.coinPart -= whole
   }
+}
+
+function hitArea(g: Game, x: number, y: number, radius: number, amount: number) {
+  for (const e of g.enemies) {
+    if (Math.hypot(e.x - x, e.y - y) <= radius + ENEMIES[e.kind].radius) damage(g, e, amount)
+  }
+}
+
+function fire(g: Game, weapon: WeaponDef, target: Enemy, offset: number) {
+  const w = boosted(g, weapon)
+  if (Math.random() < critChance(g)) w.attack *= CRIT_MULTIPLIER
+  g.shots.push({ id: g.nextId++, weapon: w, x: ORIGIN.x + offset, y: ORIGIN.y, targetId: target.id, tx: target.x, ty: target.y })
 }
 
 function land(g: Game, s: Shot) {
   const { blast, attack } = s.weapon
   if (blast) {
     g.blasts.push({ id: g.nextId++, x: s.tx, y: s.ty, radius: blast, age: 0 })
-    for (const e of g.enemies) {
-      if (Math.hypot(e.x - s.tx, e.y - s.ty) <= blast + ENEMIES[e.kind].radius) damage(g, e, attack)
-    }
+    hitArea(g, s.tx, s.ty, blast, attack)
+    if (leavesFire(g, s.weapon)) g.fires.push({ id: g.nextId++, x: s.tx, y: s.ty, radius: blast, damage: attack * 0.15, age: 0, tick: 0 })
     return
   }
   const target = g.enemies.find((e) => e.id === s.targetId)
@@ -128,7 +163,7 @@ function land(g: Game, s: Shot) {
 }
 
 export function step(g: Game, dt: number) {
-  if (g.phase !== 'fighting') return
+  if (g.phase !== 'fighting' || g.offer) return
 
   g.spawnIn -= dt
   if (g.queue.length && g.spawnIn <= 0) {
@@ -156,8 +191,10 @@ export function step(g: Game, dt: number) {
     if (g.reloads[i] > 0) return
     const target = pickTarget(g, weapon)
     if (!target) return
-    g.shots.push({ id: g.nextId++, weapon, ...ORIGIN, targetId: target.id, tx: target.x, ty: target.y })
-    g.reloads[i] = weapon.reload
+    const double = shotCount(g, weapon) > 1
+    fire(g, weapon, target, double ? -14 : 0)
+    if (double) fire(g, weapon, pickTarget(g, weapon, target) ?? target, 14)
+    g.reloads[i] = reloadTime(g, weapon)
   })
 
   g.shots = g.shots.filter((s) => {
@@ -177,6 +214,16 @@ export function step(g: Game, dt: number) {
     return true
   })
 
+  for (const f of g.fires) {
+    f.age += dt
+    f.tick -= dt
+    if (f.tick <= 0) {
+      f.tick += FIRE_TICK
+      hitArea(g, f.x, f.y, f.radius, f.damage)
+    }
+  }
+  g.fires = g.fires.filter((f) => f.age < FIRE_LIFE)
+
   g.enemies = g.enemies.filter((e) => e.hp > 0)
   g.blasts = g.blasts.filter((b) => (b.age += dt) < 0.35)
 
@@ -185,6 +232,7 @@ export function step(g: Game, dt: number) {
   } else if (!g.queue.length && !g.enemies.length) {
     g.shots = []
     g.blasts = []
+    g.fires = []
     if (g.wave >= WAVE_COUNT) g.phase = 'won'
     else {
       g.wave++
@@ -192,4 +240,5 @@ export function step(g: Game, dt: number) {
       stock(g)
     }
   }
+  levelUp(g)
 }

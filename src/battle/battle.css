@@ -137,3 +137,43 @@
   height: 100%;
   background: #ffd96a;
 }
+
+.overlay.traits {
+  gap: 8px;
+  padding: 8px 24px;
+  overflow-y: auto;
+  justify-content: safe center;
+  background: rgb(59 36 24 / 0.7);
+}
+
+.overlay.traits h2 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.battle .trait {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 4px;
+  width: 100%;
+  padding: 10px;
+  background: #f6e5bd;
+}
+
+.battle .trait.rank1 {
+  background: #bcd8f5;
+}
+
+.battle .trait.rank2 {
+  background: #dcc4f0;
+}
+
+.battle .trait.special {
+  background: #ffd96a;
+}
+
+.battle .reroll {
+  flex-shrink: 0;
+  padding: 6px 18px;
+}

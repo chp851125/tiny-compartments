@@ -2,8 +2,10 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { expel, reroll } from '../bag/bag'
 import ShopScreen from '../bag/ShopScreen'
 import { EnemyArt, Hero, Road, Wall } from './art'
-import { CITY_HP, ENEMIES, FIELD, WAVE_COUNT } from './data'
+import { ENEMIES, FIELD, WAVE_COUNT } from './data'
 import { newGame, startWave, step } from './sim'
+import TraitPicker from './TraitPicker'
+import { expNeeded, pickTrait, reloadTime, rerollTraits } from './traits'
 import './battle.css'
 
 export default function BattleScreen() {
@@ -39,7 +41,7 @@ export default function BattleScreen() {
     redraw()
   }
   const togglePause = () => {
-    if (game.current.phase === 'fighting') setPaused((p) => !p)
+    if (game.current.phase === 'fighting' && !game.current.offer) setPaused((p) => !p)
   }
   const toggleSpeed = () => setSpeed((s) => (s === 1 ? 2 : 1))
 
@@ -55,7 +57,7 @@ export default function BattleScreen() {
   }, [])
 
   const g = game.current
-  if (g.phase === 'ready') {
+  if (g.phase === 'ready' && !g.offer) {
     return (
       <ShopScreen
         wave={g.wave}
@@ -88,7 +90,7 @@ export default function BattleScreen() {
     <main className="app battle">
       <header className="stats">
         <span>波次 {g.wave}/{WAVE_COUNT}</span>
-        <span>修為 {g.exp}</span>
+        <span>修為 {g.level} 級 {g.exp}/{expNeeded(g.level)}</span>
         <span>銅錢 {g.coin}</span>
         <button onClick={togglePause} disabled={g.phase !== 'fighting'}>{paused ? '續戰' : '暫停'}</button>
         <button onClick={toggleSpeed}>{speed} 倍</button>
@@ -97,6 +99,9 @@ export default function BattleScreen() {
       <div className="field">
         <svg viewBox={`0 0 ${FIELD.width} ${FIELD.height}`} preserveAspectRatio="xMidYMax meet">
           <Road />
+          {g.fires.map((f) => (
+            <circle key={f.id} cx={f.x} cy={f.y} r={f.radius} fill="#e2503f" stroke="#ffd96a" strokeWidth={4} strokeDasharray="10 8" opacity={0.4} />
+          ))}
           {[...g.enemies].sort((a, b) => a.y - b.y).map((e) => {
             const r = ENEMIES[e.kind].radius
             return (
@@ -128,7 +133,7 @@ export default function BattleScreen() {
           ))}
         </svg>
 
-        {g.phase !== 'fighting' && (
+        {(g.phase === 'won' || g.phase === 'lost') && (
           <div className="overlay">
             <h2>{g.phase === 'won' ? '守城功成' : '城破'}</h2>
             <button className="primary" onClick={restart}>再戰一局</button>
@@ -140,11 +145,25 @@ export default function BattleScreen() {
           </div>
         )}
         <button className="ultimate" disabled>絕</button>
+        {g.offer && (
+          <TraitPicker
+            offer={g.offer}
+            rerolls={g.traitRerolls}
+            onPick={(i) => {
+              pickTrait(g, i)
+              redraw()
+            }}
+            onReroll={() => {
+              rerollTraits(g)
+              redraw()
+            }}
+          />
+        )}
       </div>
 
       <div className="city">
-        <div style={{ width: `${(g.cityHp / CITY_HP) * 100}%` }} />
-        <span>城防 {g.cityHp}/{CITY_HP}</span>
+        <div style={{ width: `${(g.cityHp / g.cityMax) * 100}%` }} />
+        <span>城防 {g.cityHp}/{g.cityMax}</span>
       </div>
 
       <ul className="weapons">
@@ -152,7 +171,7 @@ export default function BattleScreen() {
           <li key={w.id}>
             {w.name}
             <div className="reload">
-              <div style={{ width: `${(1 - g.reloads[i] / w.reload) * 100}%` }} />
+              <div style={{ width: `${Math.max(0, 1 - g.reloads[i] / reloadTime(g, w)) * 100}%` }} />
             </div>
           </li>
         ))}
