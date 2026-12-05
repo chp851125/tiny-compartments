@@ -195,10 +195,10 @@ export function reroll(s: Store) {
 
 export const canExpel = (shop: Shop, item: Item) => expelsLeft(shop) > 0 && !shop.expelled.includes(item.kind)
 
-// 移除選取的物品與貨架上的同名物品
+// 本局不再出貨並清掉貨架上的同名物品；行囊內已有的保留
 export function expel(s: Store, uid: number) {
   const item = s.items.find((i) => i.uid === uid)
   if (!item || !canExpel(s.shop, item)) return
   s.shop.expelled.push(item.kind)
-  s.items = s.items.filter((i) => i.uid !== uid && (i.pos || i.kind !== item.kind))
+  s.items = s.items.filter((i) => i.pos || i.kind !== item.kind)
 }

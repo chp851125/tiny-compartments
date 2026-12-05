@@ -5,6 +5,8 @@ import type { Cell, Item, Shop } from './bag'
 import ItemIcon from './ItemIcon'
 import ItemInfo from './ItemInfo'
 import Shape from './Shape'
+import { sfx } from '../audio'
+import SoundToggle from '../SoundToggle'
 import './shop.css'
 
 const MERGE_REACH = 24
@@ -84,8 +86,10 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
     if (d) {
       const item = latest.current.items.find((i) => i.uid === d.uid)!
       const bottom = Math.max(...shapeCells(item.kind, d.rot).map((c) => c.y))
+      sfx('rotate')
       update({ ...d, moved: true, rot: (d.rot + 1) % 4, grab: { x: bottom - d.grab.y, y: d.grab.x } })
     } else if (latest.current.selected !== null) {
+      sfx('rotate')
       onChange(rotate(latest.current.items, open, latest.current.selected))
     }
   }
@@ -101,6 +105,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
       if (!canExpel(shop, item)) return
       setExpelling(false)
       setSelected(null)
+      sfx('expel')
       onExpel(item.uid)
       return
     }
@@ -121,9 +126,11 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
         if (result?.items) {
           onChange(result.items)
           setSelected(result.uid)
+          sfx('merged' in result ? 'merge' : 'place')
           if ('merged' in result) setMerged(result.uid)
         }
       } else if (latest.current.selected === d.uid) {
+        sfx('rotate')
         onChange(rotate(latest.current.items, open, d.uid))
       } else {
         setSelected(d.uid)
@@ -144,6 +151,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
       const uid = Number((e.target as HTMLElement).dataset.uid)
       if (!uid) return
       setSelected(uid)
+      sfx('rotate')
       onChange(rotate(latest.current.items, open, uid))
     }
     window.addEventListener('pointermove', move)
@@ -164,10 +172,14 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
   const preview = dragging && grid.current ? resolve(dragging) : null
   const cell = grid.current ? grid.current.clientWidth / SIZE : 0
   const displaced = preview && 'displaced' in preview ? preview.displaced : undefined
-  const className = (item: Item) =>
-    `${dragging?.uid === item.uid ? 'lifted' : selected === item.uid ? 'selected' : ''} ${merged === item.uid ? 'merged' : ''} ${displaced?.includes(item.uid) ? 'displaced' : ''} ${expelling && canExpel(shop, item) ? 'target' : ''}`
-
   const picked = items.find((i) => i.uid === selected)
+  // 目前拖曳或選取的物品可合成的對象
+  const focus = dragging ? items.find((i) => i.uid === dragging.uid) : picked
+  const partners = focus && !expelling ? items.filter((i) => canMerge(focus, i)).map((i) => i.uid) : []
+  const fusion = (item: Item) => (!partners.length || item.uid === focus!.uid ? '' : partners.includes(item.uid) ? 'partner' : 'dimmed')
+  const className = (item: Item) =>
+    `${fusion(item)} ${dragging?.uid === item.uid ? 'lifted' : selected === item.uid ? 'selected' : ''} ${merged === item.uid ? 'merged' : ''} ${displaced?.includes(item.uid) ? 'displaced' : ''} ${expelling && canExpel(shop, item) ? 'target' : ''}`
+
   const rerollNote = shop.endless
     ? '不限次數'
     : shop.rerolls < FREE_REROLLS
@@ -195,6 +207,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
               className={`${open.has(i) ? 'open' : ''} ${next ? 'next' : ''} ${unsealed === i ? 'unsealed' : ''} ${state}`}
               onClick={next ? () => {
                 setUnsealed(i)
+                sfx('unlock')
                 onUnlock(x, y)
               } : undefined}
             >
@@ -211,6 +224,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
         <h2>今日貨架</h2>
         <button className={listing ? 'on' : ''} onClick={() => setListing(!listing)}>已逐出 {shop.expelled.length}</button>
         <button onClick={onDetail}>查看詳情</button>
+        <SoundToggle />
       </div>
       <div key={restock} className="shelf" ref={shelf}>
         {items.filter((i) => !i.pos).map((item) => (
@@ -225,7 +239,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
               {shop.expelled.map((k) => <li key={k}><ItemIcon kind={k} />{ITEMS[k].name}</li>)}
             </ul>
           ) : <p>尚未逐出任何物品</p>
-        ) : expelling ? <p>點選要逐出的物品，本局不再出現</p> : picked ? <ItemInfo kind={picked.kind} tier={picked.tier} /> : <p>點選兵器查看說明</p>}
+        ) : expelling ? <p>點選要逐出的物品，本局不再出現（行囊內已有的保留）</p> : picked ? <ItemInfo kind={picked.kind} tier={picked.tier} /> : <p>點選兵器查看說明</p>}
       </div>
 
       <div className="actions">
@@ -243,6 +257,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
         <button
           onClick={() => {
             setRestock((n) => n + 1)
+            sfx('coin')
             onReroll()
           }}
           disabled={!canReroll(coin, shop)}

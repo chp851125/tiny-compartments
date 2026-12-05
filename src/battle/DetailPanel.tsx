@@ -5,7 +5,6 @@ import type { Item, ItemKind } from '../bag/bag'
 import ItemIcon from '../bag/ItemIcon'
 import ItemInfo, { TagTable } from '../bag/ItemInfo'
 import Shape from '../bag/Shape'
-import { dragScroll } from '../dragScroll'
 import { describe } from './TraitPicker'
 import { isGeneral, traitTotals } from './traits'
 import type { Trait } from './traits'
@@ -37,11 +36,11 @@ export default function DetailPanel({ items, open, traits = [], onClose }: Props
             {Array.from({ length: SIZE * SIZE }, (_, i) => <b key={i} className={open?.has(i) ? 'open' : ''} />)}
             {held.map((i) => <Shape key={i.uid} item={i} style={{ '--px': i.pos!.x, '--py': i.pos!.y } as CSSProperties} />)}
           </div>
-          <ul onPointerDown={dragScroll}>{held.map((i) => entry(i.kind, i.uid, i.tier))}</ul>
+          <ul>{held.map((i) => entry(i.kind, i.uid, i.tier))}</ul>
         </>
       )}
       {tab === '已選特性' && (
-        <ul onPointerDown={dragScroll}>
+        <ul>
           {traits.length === 0 && <li>尚未習得特性</li>}
           {traits.length > 0 && (
             <li className="total">
@@ -56,8 +55,8 @@ export default function DetailPanel({ items, open, traits = [], onClose }: Props
           })}
         </ul>
       )}
-      {tab === '兵器分類' && <article onPointerDown={dragScroll}><TagTable /></article>}
-      {tab === '兵器庫' &&<ul onPointerDown={dragScroll}>{(Object.keys(ITEMS) as ItemKind[]).map((k) => entry(k, k))}</ul>}
+      {tab === '兵器分類' && <article><TagTable /></article>}
+      {tab === '兵器庫' &&<ul>{(Object.keys(ITEMS) as ItemKind[]).map((k) => entry(k, k))}</ul>}
     </div>
   )
 }

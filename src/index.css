@@ -28,6 +28,15 @@ h2,
   font-family: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
 }
 
+/* 可捲動但不顯示捲軸 */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
 .app {
   max-width: 430px;
   min-height: 100dvh;

@@ -133,20 +133,33 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  --gap: 6px;
+  gap: var(--gap);
   margin: 0;
   padding: 0 8px 10px;
   list-style: none;
 }
 
 .weapons li {
-  flex: 0 1 calc((100% - 30px) / 6);
+  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) - 0.1px);
   min-width: 0;
   box-sizing: border-box;
   padding: 4px;
   background: var(--tier);
   border: 2px solid #23211e;
   border-radius: 3px;
+}
+
+.weapons.many {
+  --gap: 3px;
+}
+
+.weapons.many li {
+  padding: 2px;
+}
+
+.weapons.weapons.many li svg {
+  height: 28px;
 }
 
 .reload {
@@ -282,8 +295,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  scrollbar-width: thin;
-  scrollbar-color: #7a5f45 transparent;
   cursor: grab;
   list-style: none;
 }
@@ -409,4 +420,33 @@
   margin: 4px 0 0;
   font-size: 13px;
   color: #2f5470;
+}
+
+.sound {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.battle .sound button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 14px;
+}
+
+.battle .sound button[aria-pressed='false'] {
+  opacity: 0.55;
+  text-decoration: line-through;
+  filter: grayscale(1);
+}
+
+.field > .sound {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+}
+
+.menu .sound button {
+  width: 84px;
 }

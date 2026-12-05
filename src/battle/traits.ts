@@ -1,4 +1,5 @@
 import { ITEMS, auxTotal, equipped } from '../bag/bag'
+import { sfx } from '../audio'
 import { CITY_HP } from './data'
 import type { Tag, WeaponDef } from './data'
 import type { Game } from './sim'
@@ -115,6 +116,7 @@ export function levelUp(g: Game) {
   g.exp -= expNeeded(g.level)
   g.level++
   g.offer = roll(g)
+  sfx('level')
 }
 
 export function pickTrait(g: Game, index: number) {
