@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import { ITEMS, SIZE } from '../bag/bag'
 import type { Item, ItemKind } from '../bag/bag'
 import ItemIcon from '../bag/ItemIcon'
-import ItemInfo from '../bag/ItemInfo'
+import ItemInfo, { TagTable } from '../bag/ItemInfo'
 import Shape from '../bag/Shape'
 import { dragScroll } from '../dragScroll'
 import { describe } from './TraitPicker'
@@ -12,9 +12,9 @@ import type { Trait } from './traits'
 
 type Props = { items?: Item[]; open?: Set<number>; traits?: Trait[]; onClose: () => void }
 
-const TABS = ['持有兵器', '已選特性', '兵器庫'] as const
+const TABS = ['持有兵器', '已選特性', '兵器分類', '兵器庫'] as const
 
-// 未傳入 items（主畫面）時只顯示兵器庫
+// 未傳入 items（主畫面）時只顯示兵器分類與兵器庫
 export default function DetailPanel({ items, open, traits = [], onClose }: Props) {
   const [tab, setTab] = useState<(typeof TABS)[number]>(items ? '持有兵器' : '兵器庫')
   const held = items?.filter((i) => i.pos) ?? []
@@ -28,7 +28,7 @@ export default function DetailPanel({ items, open, traits = [], onClose }: Props
   return (
     <div className="battle panel">
       <nav>
-        {items && TABS.map((t) => <button key={t} className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}
+        {TABS.slice(items ? 0 : 2).map((t) => <button key={t} className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>)}
         <button onClick={onClose}>關閉</button>
       </nav>
       {tab === '持有兵器' && (
@@ -56,7 +56,8 @@ export default function DetailPanel({ items, open, traits = [], onClose }: Props
           })}
         </ul>
       )}
-      {tab === '兵器庫' && <ul onPointerDown={dragScroll}>{(Object.keys(ITEMS) as ItemKind[]).map((k) => entry(k, k))}</ul>}
+      {tab === '兵器分類' && <article onPointerDown={dragScroll}><TagTable /></article>}
+      {tab === '兵器庫' &&<ul onPointerDown={dragScroll}>{(Object.keys(ITEMS) as ItemKind[]).map((k) => entry(k, k))}</ul>}
     </div>
   )
 }

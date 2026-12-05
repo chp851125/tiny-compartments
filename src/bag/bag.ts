@@ -121,12 +121,14 @@ export const equipped = (items: Item[]): WeaponDef[] =>
 export const auxTotal = (items: Item[], stat: AuxStat) =>
   items.reduce((sum, i) => sum + (i.pos && i.kind in AUX ? ((AUX[i.kind as keyof typeof AUX] as AuxDef).aux[stat]?.[i.tier] ?? 0) : 0), 0)
 
-// 每 2 波啟封一次，第 40 波後行囊全開
+const UNLOCK_SIZE = 6
 const UNLOCK_LAST = 40
+// 第 40 波前共啟封 12 次（第 3、7、10、13…40 波），行囊全開
+const unlockCount = (wave: number) => Math.floor((Math.min(wave, UNLOCK_LAST) * 3 + 1) / 10)
 
-// 前段每次 3 格、第 24 波起 4 格；不超過行囊剩餘格數
+// 每次 6 格；不超過行囊剩餘格數
 export const unlocksAfter = (wave: number, used: number) =>
-  wave % 2 === 0 && wave <= UNLOCK_LAST ? Math.min(wave < 24 ? 3 : 4, SIZE * SIZE - used) : 0
+  unlockCount(wave) > unlockCount(wave - 1) ? Math.min(UNLOCK_SIZE, SIZE * SIZE - used) : 0
 
 // 只能啟封與已啟封格上下左右相鄰的格子
 export function canUnlock(open: Set<number>, x: number, y: number) {

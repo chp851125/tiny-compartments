@@ -77,16 +77,11 @@ export function Hero() {
       <path d="M-14 48L-23 70L-10 66L-3 73L0 55L5 72L13 66L25 69L14 48Z" fill={fill('silk')} {...stroke} />
       <path d="M-21 67L-10 63L-4 69M6 68L13 63L22 65" fill="none" stroke="#3f6480" strokeWidth={3} />
       <path d="M-20 64.5L-10 60.5L-4 66M6 65L13 60.5L21 62.5" fill="none" stroke={GOLD} strokeWidth={0.9} />
-      {/* 收袖、護腕與拳；右手提劍 */}
+      {/* 收袖、護腕與拳 */}
       <path d="M-18 12Q-30 16 -32 30L-37 44L-27 48L-22 34L-16 25Z" fill={fill('silk')} {...stroke} />
       <path d="M18 12Q30 15 35 26L46 38L38 46L28 34L17 25Z" fill={fill('silk')} {...stroke} />
       <path d="M-34 35L-24 39L-27 48L-37 44ZM36 28L46 38L38 46L30 36Z" fill={fill('azure')} {...stroke} strokeWidth={1.2} />
       <path d="M-33.5 39.5L-25.5 43M38.5 31L33 39M42.5 35L36.5 43" stroke={GOLD} strokeWidth={1} />
-      <path d="M46 49L51 45L76 88L77 97L70 91Z" fill={fill('iron')} {...stroke} strokeWidth={1.2} />
-      <path d="M49 49L74 92" stroke="#fff" strokeWidth={0.9} />
-      <path d="M41 51L55 42" stroke={GOLD} strokeWidth={4} strokeLinecap="round" />
-      <path d="M45 45L36 31" stroke={INK} strokeWidth={4.5} strokeLinecap="round" />
-      <path d="M36 31Q26 36 28 48M36 31Q31 40 35 52" fill="none" stroke={RED} strokeWidth={1.8} strokeLinecap="round" />
       <circle cx={-33} cy={49} r={3.8} fill={fill('skin')} {...stroke} strokeWidth={1} />
       <circle cx={44} cy={44} r={3.8} fill={fill('skin')} {...stroke} strokeWidth={1} />
       {/* 迎風短披風 */}
