@@ -16,39 +16,39 @@
   margin: 8px;
   aspect-ratio: 1;
   flex: none;
-  background: #5a3826;
-  outline: 4px solid #3b2418;
+  background: #3f3a33;
+  outline: 4px solid #23211e;
   container-type: inline-size;
 }
 
 .box b {
   display: grid;
   place-content: center;
-  color: #f1dcb4;
-  background: #8a5a38;
-  border: 1px solid #5a3826;
+  color: #e2dac8;
+  background: #6d655a;
+  border: 1px solid #3f3a33;
   opacity: 0.7;
 }
 
 .box b.open {
-  background: #f1dcb4;
-  border-color: #b9b1a2;
+  background: #e2dac8;
+  border-color: #a9a598;
   opacity: 1;
 }
 
 .box b.next {
-  color: #3b2418;
-  background: #ffd96a;
+  color: #23211e;
+  background: #d9bd7a;
   opacity: 1;
   cursor: pointer;
 }
 
 .box b.ok {
-  background: #9cc47e;
+  background: #9bab8c;
 }
 
 .box b.bad {
-  background: #e2503f;
+  background: #9c3b2e;
 }
 
 .item {
@@ -74,42 +74,53 @@
   height: var(--cell);
   box-sizing: border-box;
   background: var(--tier);
-  border: 0 solid #3b2418;
+  border: 0 solid #23211e;
   pointer-events: auto;
   touch-action: none;
   cursor: grab;
 }
 
-.item i.t { border-top-width: 3px; }
-.item i.r { border-right-width: 3px; }
-.item i.b { border-bottom-width: 3px; }
-.item i.l { border-left-width: 3px; }
+.item i.t { border-top-width: 2px; }
+.item i.r { border-right-width: 2px; }
+.item i.b { border-bottom-width: 2px; }
+.item i.l { border-left-width: 2px; }
 
 .item.selected i {
-  border-color: #c8453a;
+  border-color: #9c3b2e;
+}
+
+.item svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--uw) * var(--cell));
+  height: calc(var(--uh) * var(--cell));
+  transform: translate(-50%, -50%) rotate(calc(var(--rot) * 90deg));
 }
 
 .item span {
   position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
+  left: 50%;
+  bottom: 1px;
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 1.1;
   font-weight: 700;
+  white-space: nowrap;
+  text-shadow: 0 0 2px #ece6d8, 0 0 2px #ece6d8, 0 0 3px #ece6d8;
 }
 
 .item.narrow span {
-  font-size: 9px;
-  line-height: 1;
+  font-size: 8px;
+  white-space: normal;
+  width: 100%;
   text-align: center;
 }
 
-.tier0 { --tier: #d9b98a; }
-.tier1 { --tier: #8fbbe6; }
-.tier2 { --tier: #c3a0e0; }
-.tier3 { --tier: #ffd96a; }
+.tier0 { --tier: #cdbfa3; }
+.tier1 { --tier: #a3b8c4; }
+.tier2 { --tier: #b6a3bd; }
+.tier3 { --tier: #d9bd7a; }
 
 .item.lifted {
   opacity: 0.35;
@@ -135,9 +146,9 @@
   margin: 6px 8px;
   padding: 10px;
   overflow: auto;
-  background: #f1dcb4;
-  border: 3px solid #3b2418;
-  border-radius: 10px;
+  background: #e2dac8;
+  border: 2px solid #23211e;
+  border-radius: 3px;
 }
 
 .shop .title {
