@@ -1,6 +1,6 @@
 import { auxTotal, equipped, initialOpen, newShop, stock, unlocksAfter } from '../bag/bag'
 import type { Item, Shop } from '../bag/bag'
-import { CITY_HP, ENEMIES, FIELD, RANGE, WAVE_COUNT, waveQueue } from './data'
+import { CHAPTER, CITY_HP, ENEMIES, FIELD, RANGE, WAVE_COUNT, waveQueue } from './data'
 import type { EnemyKind, WeaponDef } from './data'
 import { TRAIT_REROLLS, boosted, coinBonus, critChance, critMultiplier, leavesFire, levelUp, reloadTime, shotCount } from './traits'
 import type { Trait } from './traits'
@@ -180,7 +180,7 @@ export function newGame(bossSet = 0, endless = false): Game {
 export function startWave(g: Game) {
   if (g.phase !== 'ready' || g.unlocks > 0) return
   g.phase = 'fighting'
-  g.queue = waveQueue(g.wave, g.bossSet)
+  g.queue = waveQueue(g.wave, g.bossSet, g.shop.endless)
   g.stun = 0
   g.spawnIn = 0
   g.items = g.items.filter((i) => i.pos)
@@ -193,12 +193,17 @@ export function startWave(g: Game) {
   g.auxCity = auxCity
 }
 
-// 超過第 10 波（無限模式）後血量另外逐波遞增
-const hpScale = (wave: number) => (1 + (wave - 1) * 0.12) * 1.12 ** Math.max(0, wave - WAVE_COUNT)
+// 第 10 波後：無限模式逐波指數遞增；尋常模式依 100 波曲線
+const GROWTH = { linear: 0.12, rate: 1.04 }
+const hpScale = (wave: number, endless: boolean) => {
+  const base = 1 + (Math.min(wave, CHAPTER) - 1) * 0.12
+  const over = Math.max(0, wave - CHAPTER)
+  return endless ? (1 + (wave - 1) * 0.12) * 1.12 ** over : base * (1 + over * GROWTH.linear) * GROWTH.rate ** over
+}
 
 function addEnemy(g: Game, kind: EnemyKind, x: number, y: number) {
   const def = ENEMIES[kind]
-  const hp = Math.round(def.hp * hpScale(g.wave))
+  const hp = Math.round(def.hp * hpScale(g.wave, g.shop.endless))
   g.enemies.push({
     id: g.nextId++,
     kind,
@@ -321,7 +326,7 @@ export function ultimate(g: Game) {
   for (const e of g.enemies) {
     if (e.y < 0 || e.hp <= 0) continue
     g.swords.push({ id: g.nextId++, x: e.x, y: e.y, age: 0 })
-    damage(g, e, Math.round(ULT_DAMAGE * hpScale(g.wave)), false)
+    damage(g, e, Math.round(ULT_DAMAGE * hpScale(g.wave, g.shop.endless)), false)
   }
 }
 
@@ -609,7 +614,9 @@ export function step(g: Game, dt: number) {
     g.shake = 0
     if (g.wave >= WAVE_COUNT && !g.shop.endless) g.phase = 'won'
     else {
-      g.unlocks += unlocksAfter(g.wave)
+      g.unlocks += unlocksAfter(g.wave, g.shop.endless, g.open.size + g.unlocks)
+      // 尋常模式每過一章，城防回滿
+      if (!g.shop.endless && g.wave % CHAPTER === 0) g.cityHp = g.cityMax
       g.wave++
       g.phase = 'ready'
       stock(g)

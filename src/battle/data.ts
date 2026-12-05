@@ -3,7 +3,9 @@ export const FIELD = { width: 390, height: 520, wallY: 400 }
 export const RANGE = { 遠: 440, 中: 290, 近: 180 }
 
 export const CITY_HP = 1000
-export const WAVE_COUNT = 10
+export const WAVE_COUNT = 100
+// 每 10 波一章：第 5 波菁英、第 10 波首領
+export const CHAPTER = 10
 
 export type Tag = '普通' | '範圍' | '穿透' | '召喚'
 
@@ -72,8 +74,15 @@ export const BOSS_SETS: Record<number, EnemyKind>[] = [
   { 5: 'wispMother', 10: 'oxKing' },
 ]
 
-export function waveQueue(wave: number, bossSet: number): EnemyKind[] {
-  const queue = Array.from({ length: 6 + wave * 2 }, (_, i): EnemyKind => {
+// 尋常模式限制每波數量，後期改以精銳比例與血量加壓
+const MAX_QUEUE = 40
+
+export function waveQueue(wave: number, bossSet: number, endless = false): EnemyKind[] {
+  const chapter = endless ? 0 : Math.floor((wave - 1) / CHAPTER)
+  const length = endless ? 6 + wave * 2 : Math.min(MAX_QUEUE, 6 + wave * 2)
+  const queue = Array.from({ length }, (_, i): EnemyKind => {
+    if (chapter >= 6 && i % 5 === 3) return 'ox'
+    if (chapter >= 3 && i % 11 === 8) return 'priest'
     if (wave >= 3 && i % 7 === 6) return 'ox'
     if (wave >= 4 && i % 9 === 4) return 'priest'
     if (wave >= 2 && i % 3 === 2) return 'wisp'
@@ -81,7 +90,12 @@ export function waveQueue(wave: number, bossSet: number): EnemyKind[] {
     return 'zombie'
   })
   // 無限模式每 10 波換另一組菁英／首領
-  const boss = BOSS_SETS[(bossSet + Math.floor((wave - 1) / WAVE_COUNT)) % BOSS_SETS.length][((wave - 1) % WAVE_COUNT) + 1]
+  const set = (bossSet + Math.floor((wave - 1) / CHAPTER)) % BOSS_SETS.length
+  const step = ((wave - 1) % CHAPTER) + 1
+  const boss = BOSS_SETS[set][step]
   if (boss) queue.splice(Math.floor(queue.length / 2), 0, boss)
+  // 第 5 章起首領帶菁英同行；最終波兩位首領齊至
+  if (!endless && step === CHAPTER && chapter >= 4) queue.push(BOSS_SETS[set][5])
+  if (!endless && wave === WAVE_COUNT) queue.push(BOSS_SETS[(set + 1) % BOSS_SETS.length][CHAPTER])
   return queue
 }
