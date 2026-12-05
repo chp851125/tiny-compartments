@@ -1,12 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
-import { ITEMS, SIZE, TIERS, canMerge, canPlace, cellKey, itemAt, merge, occupied, rotate, shapeCells } from './bag'
-import type { Cell, Item } from './bag'
+import { EXPELS, FREE_REROLLS, ITEMS, MAX_REROLLS, SIZE, TIERS, canExpel, canMerge, canPlace, canReroll, cellKey, itemAt, merge, occupied, rerollCost, rotate, shapeCells } from './bag'
+import type { Cell, Item, Shop } from './bag'
 import './shop.css'
 
 type Drag = { uid: number; rot: number; grab: Cell; startX: number; startY: number; x: number; y: number; moved: boolean }
 
-type Props = { wave: number; waves: number; coin: number; items: Item[]; open: Set<number>; onChange: (items: Item[]) => void; onStart: () => void }
+type Props = {
+  wave: number
+  waves: number
+  coin: number
+  shop: Shop
+  items: Item[]
+  open: Set<number>
+  onChange: (items: Item[]) => void
+  onReroll: () => void
+  onExpel: (uid: number) => void
+  onToggleEndless: () => void
+  onStart: () => void
+}
 
 function Shape({ item, style, className = '', ...rest }: { item: Item; style?: CSSProperties; className?: string; [key: string]: unknown }) {
   const cells = shapeCells(item.kind, item.rot)
@@ -34,7 +46,7 @@ function Shape({ item, style, className = '', ...rest }: { item: Item; style?: C
   )
 }
 
-export default function ShopScreen({ wave, waves, coin, items, open, onChange, onStart }: Props) {
+export default function ShopScreen({ wave, waves, coin, shop, items, open, onChange, onReroll, onExpel, onToggleEndless, onStart }: Props) {
   const grid = useRef<HTMLDivElement>(null)
   const shelf = useRef<HTMLDivElement>(null)
   const pointer = useRef('mouse')
@@ -150,6 +162,15 @@ export default function ShopScreen({ wave, waves, coin, items, open, onChange, o
   const cell = grid.current ? grid.current.clientWidth / SIZE : 0
   const className = (item: Item) => (dragging?.uid === item.uid ? 'lifted' : selected === item.uid ? 'selected' : '')
 
+  const picked = items.find((i) => i.uid === selected)
+  const rerollNote = shop.endless
+    ? '不限次數'
+    : shop.rerolls < FREE_REROLLS
+      ? `免費 ${FREE_REROLLS - shop.rerolls}・餘 ${MAX_REROLLS - shop.rerolls}`
+      : shop.rerolls < MAX_REROLLS
+        ? `銅錢 ${rerollCost(shop)}・餘 ${MAX_REROLLS - shop.rerolls}`
+        : '已用完'
+
   return (
     <main className="app battle shop">
       <header className="stats">
@@ -169,11 +190,23 @@ export default function ShopScreen({ wave, waves, coin, items, open, onChange, o
         ))}
       </div>
 
-      <h2>今日貨架</h2>
+      <div className="title">
+        <h2>今日貨架</h2>
+        <button onClick={onToggleEndless} disabled={wave > 1}>玩法：{shop.endless ? '暢玩' : '尋常'}</button>
+      </div>
       <div className="shelf" ref={shelf}>
         {items.filter((i) => !i.pos).map((item) => (
           <Shape key={item.uid} item={item} className={className(item)} onPointerDown={press} />
         ))}
+      </div>
+
+      <div className="actions">
+        <button onClick={() => onExpel(picked!.uid)} disabled={!picked || !canExpel(shop, picked)}>
+          逐出兵器<small>餘 {EXPELS - shop.expelled.length}</small>
+        </button>
+        <button onClick={onReroll} disabled={!canReroll(coin, shop)}>
+          換一批貨<small>{rerollNote}</small>
+        </button>
       </div>
 
       <button className="primary" onClick={onStart}>擊鼓迎敵</button>
