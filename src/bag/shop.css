@@ -36,6 +36,13 @@
   opacity: 1;
 }
 
+.box b.next {
+  color: #3b2418;
+  background: #ffd96a;
+  opacity: 1;
+  cursor: pointer;
+}
+
 .box b.ok {
   background: #9cc47e;
 }
@@ -149,4 +156,17 @@
 
 .battle.shop .primary {
   margin: 0 8px 10px;
+}
+
+.app.shop {
+  position: relative;
+}
+
+.shop .overlay.traits {
+  z-index: 5;
+}
+
+.shop .upgrade-actions {
+  display: flex;
+  gap: 8px;
 }
