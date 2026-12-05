@@ -100,6 +100,12 @@
   font-weight: 700;
 }
 
+.item.narrow span {
+  font-size: 9px;
+  line-height: 1;
+  text-align: center;
+}
+
 .tier0 { --tier: #d9b98a; }
 .tier1 { --tier: #8fbbe6; }
 .tier2 { --tier: #c3a0e0; }

@@ -14,7 +14,23 @@ export type WeaponDef = {
   attack: number
   reload: number
   range: keyof typeof RANGE
+  // 未指定 mode 為追蹤彈
+  mode?: 'line' | 'beam' | 'flame' | 'blade'
+  count?: number
+  hit?: number
+  fan?: boolean
+  random?: boolean
   blast?: number
+  knock?: number
+  vuln?: number
+  slow?: number
+  stun?: number
+  burn?: number
+  ground?: boolean
+  cluster?: number
+  ricochet?: boolean
+  critEvery?: number
+  ramp?: number
 }
 
 export type EnemyKind = 'zombie' | 'hopper' | 'wisp' | 'priest' | 'ox' | 'oxGeneral' | 'zombieKing' | 'wispMother' | 'oxKing'
