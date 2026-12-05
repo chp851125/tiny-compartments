@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { ITEMS, TIERS, shapeCells } from './bag'
+import { shapeCells } from './bag'
 import type { Item } from './bag'
 import ItemIcon from './ItemIcon'
 import './shop.css'
@@ -10,7 +10,7 @@ export default function Shape({ item, style, className = '', ...rest }: { item: 
   const h = Math.max(...cells.map((c) => c.y)) + 1
   const has = (x: number, y: number) => cells.some((c) => c.x === x && c.y === y)
   return (
-    <div className={`item tier${item.tier} ${w === 1 ? 'narrow' : ''} ${className}`} style={{ '--w': w, '--h': h, '--rot': item.rot, ...style } as CSSProperties}>
+    <div className={`item tier${item.tier} ${className}`} style={{ '--w': w, '--h': h, '--rot': item.rot, ...style } as CSSProperties}>
       {cells.map((c) => (
         <i
           key={`${c.x},${c.y}`}
@@ -23,10 +23,6 @@ export default function Shape({ item, style, className = '', ...rest }: { item: 
         />
       ))}
       <ItemIcon kind={item.kind} />
-      <span>
-        {ITEMS[item.kind].name}
-        <small>{TIERS[item.tier]}</small>
-      </span>
     </div>
   )
 }

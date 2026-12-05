@@ -263,7 +263,9 @@
 
 .panel nav button {
   flex: 1;
-  padding: 8px 4px;
+  padding: 8px 0;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 .battle button.on {
@@ -401,4 +403,10 @@
 .weapon-table small {
   display: block;
   color: #5d554a;
+}
+
+.weapon-table p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #2f5470;
 }

@@ -102,25 +102,6 @@
   transform: translate(-50%, -50%) rotate(calc(var(--rot) * 90deg));
 }
 
-.item span {
-  position: absolute;
-  left: 50%;
-  bottom: 1px;
-  transform: translateX(-50%);
-  font-size: 11px;
-  line-height: 1.15;
-  font-weight: 700;
-  white-space: nowrap;
-  text-shadow: 0 0 2px #ece6d8, 0 0 2px #ece6d8, 0 0 3px #ece6d8;
-}
-
-.item.narrow span {
-  font-size: 9px;
-  white-space: normal;
-  width: 100%;
-  text-align: center;
-}
-
 .tier0 { --tier: #cdbfa3; }
 .tier1 { --tier: #a3b8c4; }
 .tier2 { --tier: #b6a3bd; }

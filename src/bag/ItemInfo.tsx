@@ -60,6 +60,35 @@ export function WeaponTable() {
   )
 }
 
+const TAGS = ['普通', '範圍', '穿透', '召喚'] as const
+
+// 依兵器特性（標籤）分組，附該類專屬特性
+export function TagTable() {
+  return (
+    <table className="weapon-table">
+      <tbody>
+        {TAGS.map((tag) => (
+          <tr key={tag}>
+            <th>{tag}</th>
+            <td>
+              {(Object.keys(ITEMS) as ItemKind[]).filter((k) => ITEMS[k].tag === tag).map((k) => {
+                const def = ITEMS[k]
+                return 'attack' in def && (
+                  <div key={k}>
+                    <ItemIcon kind={k} />
+                    <span>{def.name}<small>{INFO[k].hits}・射程{def.range}</small></span>
+                  </div>
+                )
+              })}
+              {Object.values(SPECIAL).filter((t) => t.tag === tag).map((t) => <p key={t.name}>專屬「{t.name}」：{t.text}</p>)}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 // 未指定 tier 時（兵器庫）列出各品階數值
 export default function ItemInfo({ kind, tier }: { kind: ItemKind; tier?: number }) {
   const def = ITEMS[kind]
