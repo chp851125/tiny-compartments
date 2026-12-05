@@ -16,7 +16,13 @@ export type Enemy = {
   maxHp: number
   cooldown: number
   hit: number
+  dashIn: number
+  dashing: number
+  skillIn: number
+  casts: number
 }
+
+export type Hex = { id: number; x: number; y: number; age: number; damage: number }
 
 export type Shot = { id: number; weapon: WeaponDef; x: number; y: number; targetId: number; tx: number; ty: number }
 
@@ -26,6 +32,10 @@ export type Fire = { id: number; x: number; y: number; radius: number; damage: n
 
 const FIRE_LIFE = 3
 const FIRE_TICK = 0.5
+export const HEX_LIFE = 0.6
+export const SWORD_LIFE = 0.6
+export const RAGE_MAX = 60
+const ULT_DAMAGE = 60
 
 export type Phase = 'ready' | 'fighting' | 'won' | 'lost'
 
@@ -56,13 +66,18 @@ export type Game = {
   blasts: Blast[]
   fires: Fire[]
   nextId: number
+  bossSet: number
+  rage: number
+  stun: number
+  hexes: Hex[]
+  swords: { id: number; x: number; y: number; age: number }[]
 }
 
 const ORIGIN = { x: FIELD.width / 2, y: FIELD.wallY + 60 }
 const SHOT_SPEED = 520
 const ATTACK_INTERVAL = 1.2
 
-export function newGame(): Game {
+export function newGame(bossSet = 0): Game {
   // 開局藥匣內附一件袖箭匣
   const starter: Item = { uid: 1, kind: 'sleeve', tier: 0, rot: 0, pos: { x: 3, y: 2 } }
   const game: Game = {
@@ -92,6 +107,11 @@ export function newGame(): Game {
     blasts: [],
     fires: [],
     nextId: 2,
+    bossSet,
+    rage: 0,
+    stun: 0,
+    hexes: [],
+    swords: [],
   }
   stock(game)
   return game
@@ -100,45 +120,128 @@ export function newGame(): Game {
 export function startWave(g: Game) {
   if (g.phase !== 'ready' || g.unlocks > 0) return
   g.phase = 'fighting'
-  g.queue = waveQueue(g.wave)
+  g.queue = waveQueue(g.wave, g.bossSet)
+  g.stun = 0
   g.spawnIn = 0
   g.items = g.items.filter((i) => i.pos)
   g.weapons = equipped(g.items)
   g.reloads = g.weapons.map(() => 0)
 }
 
-function spawn(g: Game) {
-  const kind = g.queue.shift()!
+const hpScale = (wave: number) => 1 + (wave - 1) * 0.12
+
+function addEnemy(g: Game, kind: EnemyKind, x: number, y: number) {
   const def = ENEMIES[kind]
-  const hp = Math.round(def.hp * (1 + (g.wave - 1) * 0.12))
+  const hp = Math.round(def.hp * hpScale(g.wave))
   g.enemies.push({
     id: g.nextId++,
     kind,
-    x: 70 + Math.random() * (FIELD.width - 140),
-    y: -def.radius,
+    x: Math.min(FIELD.width - def.radius, Math.max(def.radius, x)),
+    y,
     hp,
     maxHp: hp,
     cooldown: 0,
     hit: 0,
+    dashIn: def.dash?.every ?? 0,
+    dashing: 0,
+    skillIn: (def.summon ?? def.quake)?.every ?? 0,
+    casts: def.caster?.casts ?? 0,
   })
+}
+
+function spawn(g: Game) {
+  const kind = g.queue.shift()!
+  const def = ENEMIES[kind]
+  addEnemy(g, kind, def.boss ? FIELD.width / 2 : 70 + Math.random() * (FIELD.width - 140), -def.radius)
+}
+
+function act(g: Game, e: Enemy, dt: number) {
+  const def = ENEMIES[e.kind]
+  const wallStop = FIELD.wallY - def.radius
+  const casting = def.caster && e.casts > 0
+  const stopY = casting ? FIELD.wallY - def.caster!.distance : wallStop
+  e.hit = Math.max(0, e.hit - dt)
+
+  if (e.y >= 0 && (def.summon || def.quake)) {
+    e.skillIn -= dt
+    if (e.skillIn <= 0) {
+      if (def.summon) {
+        for (let i = 0; i < def.summon.count; i++) addEnemy(g, def.summon.kind, e.x + (i % 2 ? 60 : -60), e.y)
+        e.skillIn = def.summon.every
+      } else {
+        g.stun = def.quake!.stun
+        g.blasts.push({ id: g.nextId++, x: e.x, y: e.y, radius: 90, age: 0 })
+        e.skillIn = def.quake!.every
+      }
+    }
+  }
+
+  if (e.y < stopY) {
+    let speed = def.speed
+    if (def.enrage && e.hp < e.maxHp / 2) speed *= def.enrage
+    if (def.dash && e.y >= 0) {
+      if (e.dashing > 0) {
+        e.dashing -= dt
+        speed *= def.dash.factor
+      } else if ((e.dashIn -= dt) <= 0) {
+        e.dashing = def.dash.time
+        e.dashIn = def.dash.every
+      }
+    }
+    e.y = Math.min(stopY, e.y + speed * dt)
+    return
+  }
+
+  e.dashing = 0
+  if (def.explode) {
+    g.cityHp = Math.max(0, g.cityHp - def.damage)
+    g.blasts.push({ id: g.nextId++, x: e.x, y: e.y, radius: 36, age: 0 })
+    e.hp = 0
+    return
+  }
+  e.cooldown -= dt
+  if (e.cooldown > 0) return
+  if (casting) {
+    g.hexes.push({ id: g.nextId++, x: e.x, y: e.y, age: 0, damage: def.damage })
+    e.casts--
+    e.cooldown = def.caster!.every
+  } else {
+    g.cityHp = Math.max(0, g.cityHp - def.damage)
+    e.cooldown = ATTACK_INTERVAL
+  }
+}
+
+export const canUltimate = (g: Game) =>
+  g.phase === 'fighting' && !g.offer && g.rage >= RAGE_MAX && g.enemies.some((e) => e.y >= 0 && e.hp > 0)
+
+// 萬劍齊發：打擊場上所有敵人，絕招擊殺不蓄氣
+export function ultimate(g: Game) {
+  if (!canUltimate(g)) return
+  g.rage = 0
+  for (const e of g.enemies) {
+    if (e.y < 0 || e.hp <= 0) continue
+    g.swords.push({ id: g.nextId++, x: e.x, y: e.y, age: 0 })
+    damage(g, e, Math.round(ULT_DAMAGE * hpScale(g.wave)), false)
+  }
 }
 
 // 射程內最靠近城牆者
 function pickTarget(g: Game, weapon: WeaponDef, skip?: Enemy) {
   let best: Enemy | undefined
   for (const e of g.enemies) {
-    if (e === skip || e.y < 0 || FIELD.wallY - e.y > RANGE[weapon.range]) continue
+    if (e === skip || e.hp <= 0 || e.y < 0 || FIELD.wallY - e.y > RANGE[weapon.range]) continue
     if (!best || e.y > best.y) best = e
   }
   return best
 }
 
-function damage(g: Game, e: Enemy, amount: number) {
+function damage(g: Game, e: Enemy, amount: number, charge = true) {
   if (e.hp <= 0) return
   e.hp -= amount
   e.hit = 0.12
   if (e.hp <= 0) {
     g.exp += ENEMIES[e.kind].exp
+    if (charge) g.rage = Math.min(RAGE_MAX, g.rage + ENEMIES[e.kind].exp)
     g.coinPart += ENEMIES[e.kind].coin * (1 + coinBonus(g))
     const whole = Math.floor(g.coinPart + 1e-6)
     g.coin += whole
@@ -179,22 +282,19 @@ export function step(g: Game, dt: number) {
     g.spawnIn = Math.max(1, 2.2 - g.wave * 0.1)
   }
 
-  for (const e of g.enemies) {
-    const def = ENEMIES[e.kind]
-    const stopY = FIELD.wallY - def.radius
-    e.hit = Math.max(0, e.hit - dt)
-    if (e.y < stopY) {
-      e.y = Math.min(stopY, e.y + def.speed * dt)
-    } else {
-      e.cooldown -= dt
-      if (e.cooldown <= 0) {
-        g.cityHp = Math.max(0, g.cityHp - def.damage)
-        e.cooldown = ATTACK_INTERVAL
-      }
-    }
-  }
+  for (const e of [...g.enemies]) if (e.hp > 0) act(g, e, dt)
 
+  for (const h of g.hexes) {
+    h.age += dt
+    if (h.age >= HEX_LIFE) g.cityHp = Math.max(0, g.cityHp - h.damage)
+  }
+  g.hexes = g.hexes.filter((h) => h.age < HEX_LIFE)
+  g.swords = g.swords.filter((s) => (s.age += dt) < SWORD_LIFE)
+
+  const stunned = g.stun > 0
+  g.stun = Math.max(0, g.stun - dt)
   g.weapons.forEach((weapon, i) => {
+    if (stunned) return
     g.reloads[i] = Math.max(0, g.reloads[i] - dt)
     if (g.reloads[i] > 0) return
     const target = pickTarget(g, weapon)
@@ -232,7 +332,13 @@ export function step(g: Game, dt: number) {
   }
   g.fires = g.fires.filter((f) => f.age < FIRE_LIFE)
 
+  const dead = g.enemies.filter((e) => e.hp <= 0)
   g.enemies = g.enemies.filter((e) => e.hp > 0)
+  for (const e of dead) {
+    const split = ENEMIES[e.kind].split
+    if (!split) continue
+    for (let i = 0; i < split.count; i++) addEnemy(g, split.kind, e.x + (i - (split.count - 1) / 2) * 34, Math.max(0, e.y - (i % 2) * 30))
+  }
   g.blasts = g.blasts.filter((b) => (b.age += dt) < 0.35)
 
   if (g.cityHp <= 0) {
@@ -241,6 +347,8 @@ export function step(g: Game, dt: number) {
     g.shots = []
     g.blasts = []
     g.fires = []
+    g.hexes = []
+    g.swords = []
     if (g.wave >= WAVE_COUNT) g.phase = 'won'
     else {
       g.unlocks += unlocksAfter(g.wave)

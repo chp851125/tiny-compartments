@@ -1,4 +1,4 @@
-import { FIELD } from './data'
+import { ENEMIES, FIELD } from './data'
 import type { EnemyKind } from './data'
 
 const INK = '#3b2418'
@@ -56,7 +56,42 @@ export function Hero() {
   )
 }
 
+function Crown({ y }: { y: number }) {
+  return <path d={`M-13 ${y}L-15 ${y - 15}L-6 ${y - 8}L0 ${y - 18}L6 ${y - 8}L15 ${y - 15}L13 ${y}Z`} fill="#ffd96a" {...stroke} />
+}
+
 export function EnemyArt({ kind }: { kind: EnemyKind }) {
+  if (kind === 'oxGeneral' || kind === 'oxKing')
+    return (
+      <g transform={`scale(${ENEMIES[kind].radius / ENEMIES.ox.radius})`}>
+        <EnemyArt kind="ox" />
+        {kind === 'oxKing' ? <Crown y={-26} /> : <path d="M-23 -16Q0 -42 23 -16Z" fill="#c8453a" {...stroke} />}
+      </g>
+    )
+  if (kind === 'zombieKing')
+    return (
+      <g transform={`scale(${ENEMIES[kind].radius / ENEMIES.zombie.radius})`}>
+        <EnemyArt kind="zombie" />
+        <Crown y={-24} />
+      </g>
+    )
+  if (kind === 'wispMother')
+    return (
+      <g transform={`scale(${ENEMIES[kind].radius / ENEMIES.wisp.radius})`}>
+        <EnemyArt kind="wisp" />
+        <Crown y={-22} />
+      </g>
+    )
+  if (kind === 'priest')
+    return (
+      <g>
+        <path d="M-18 28Q-14 4 0 4Q14 4 18 28Z" fill="#7a4a8c" {...stroke} />
+        <circle cy={-4} r={18} fill="#f1dcb4" {...stroke} />
+        <path d="M-20 -14H20L10 -30H-10Z" fill="#3b2418" {...stroke} />
+        <rect x={14} y={2} width={10} height={20} fill="#ffd96a" {...stroke} strokeWidth={2} />
+        <path d="M-10 -4H-4M4 -4H10M-4 8Q0 5 4 8" fill="none" {...stroke} />
+      </g>
+    )
   if (kind === 'wisp')
     return (
       <g>
@@ -79,7 +114,7 @@ export function EnemyArt({ kind }: { kind: EnemyKind }) {
     )
   return (
     <g>
-      <rect x={-13} y={8} width={26} height={18} rx={7} fill="#4a5f7a" {...stroke} />
+      <rect x={-13} y={8} width={26} height={18} rx={7} fill={kind === 'hopper' ? '#c8453a' : '#4a5f7a'} {...stroke} />
       <circle cy={-4} r={18} fill="#b7d7b0" {...stroke} />
       <path d="M-19 -12Q0 -34 19 -12Z" fill="#35465c" {...stroke} />
       <rect x={-6} y={-14} width={12} height={26} fill="#ffd96a" {...stroke} strokeWidth={2} />
