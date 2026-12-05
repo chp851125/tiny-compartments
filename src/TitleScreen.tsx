@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import DetailPanel from './battle/DetailPanel'
 import './battle/battle.css'
+import { WeaponTable } from './bag/ItemInfo'
+import { dragScroll } from './dragScroll'
 
 export default function TitleScreen({ onStart }: { onStart: (endless: boolean) => void }) {
   const [view, setView] = useState<'menu' | 'help' | 'codex'>('menu')
@@ -16,14 +18,16 @@ export default function TitleScreen({ onStart }: { onStart: (endless: boolean) =
       {view === 'help' && (
         <div className="battle panel">
           <nav><button onClick={() => setView('menu')}>關閉</button></nav>
-          <article>
+          <article onPointerDown={dragScroll}>
             <h3>目標</h3>
             <p>敵人沿官道攻城，城防歸零即失敗。尋常模式共 100 波，每 10 波一章：第 5 波菁英、第 10 波首領。城防不會自行回滿，靠工匠箱與固城特性修補。</p>
             <h3>兵器鋪</h3>
-            <p>每波結束開鋪。把貨架物品免費拖入行囊即可裝備；下一波開始時貨架清空。貨架偶爾會出高階品。</p>
+            <p>每波結束開鋪。把貨架物品免費拖入行囊即可裝備；下一波開始時貨架清空。貨架偶爾會出高階品；珍階第 21 波起、神階第 41 波起才會出現。</p>
             <p>同名同階重疊可升階（凡→良→珍→神）。拖到其他物品上，被壓住的會移回貨架。</p>
-            <p>選取後再點一下可旋轉。第 2、4、6、8、12、15 波後及之後每 4 波可啟封 6 格，第 39 波後行囊全開。</p>
-            <p>換一批貨：不限次數；尋常模式前 3 次免費，之後 10 銅錢起、每次加倍。逐出兵器：先按「逐出兵器」再點物品，本局不再出現；尋常模式 5 次。</p>
+            <p>選取後再點一下可旋轉。每 2 波可啟封 3 格（第 24 波起 4 格），第 40 波後行囊全開。</p>
+            <p>換一批貨：不限次數；尋常模式前 3 次免費，之後 10 銅錢起、每次加 10。逐出兵器：先按「逐出兵器」再點物品，本局不再出現；尋常模式 5 次。</p>
+            <h3>兵器一覽</h3>
+            <WeaponTable />
             <h3>戰鬥</h3>
             <p>兵器自動攻擊。殺敵蓄氣，滿了可放絕招「萬劍齊發」。殺敵得經驗，升級時三選一特性；尋常模式修為上限 40 級，滿級後經驗化為銅錢。</p>
             <p>幽靈會週期虛化，虛化時打不到；女鬼尖嘯使兵器裝填變慢。</p>

@@ -107,15 +107,15 @@
   left: 50%;
   bottom: 1px;
   transform: translateX(-50%);
-  font-size: 10px;
-  line-height: 1.1;
+  font-size: 11px;
+  line-height: 1.15;
   font-weight: 700;
   white-space: nowrap;
   text-shadow: 0 0 2px #ece6d8, 0 0 2px #ece6d8, 0 0 3px #ece6d8;
 }
 
 .item.narrow span {
-  font-size: 8px;
+  font-size: 9px;
   white-space: normal;
   width: 100%;
   text-align: center;
