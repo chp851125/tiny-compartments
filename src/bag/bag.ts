@@ -74,6 +74,41 @@ export const equipped = (items: Item[]): WeaponDef[] =>
       return { ...def, id: String(i.uid), name: `${TIERS[i.tier]}・${def.name}`, attack: Math.round(def.attack * TIER_ATTACK[i.tier]) }
     })
 
-// 兵器鋪完成前的固定貨色
-export const stock = (nextId: () => number): Item[] =>
-  (['sleeve', 'crossbow', 'cannon'] as const).map((kind) => ({ uid: nextId(), kind, tier: 0, rot: 0, pos: null }))
+export const FREE_REROLLS = 3
+export const MAX_REROLLS = 10
+export const EXPELS = 2
+
+// endless 為暢玩：換一批貨免費且不限次數
+export type Shop = { rerolls: number; expelled: ItemKind[]; endless: boolean }
+type Store = { items: Item[]; coin: number; shop: Shop; nextId: number }
+
+export const newShop = (): Shop => ({ rerolls: 0, expelled: [], endless: false })
+
+export const rerollCost = (shop: Shop) =>
+  shop.endless || shop.rerolls < FREE_REROLLS ? 0 : 10 + (shop.rerolls - FREE_REROLLS) * 5
+
+export const canReroll = (coin: number, shop: Shop) =>
+  shop.endless || (shop.rerolls < MAX_REROLLS && coin >= rerollCost(shop))
+
+export function stock(s: Store) {
+  const pool = (Object.keys(ITEMS) as ItemKind[]).filter((k) => !s.shop.expelled.includes(k))
+  const goods = Array.from({ length: 3 }, (): Item => ({ uid: s.nextId++, kind: pool[Math.floor(Math.random() * pool.length)], tier: 0, rot: 0, pos: null }))
+  s.items = [...s.items.filter((i) => i.pos), ...goods]
+}
+
+export function reroll(s: Store) {
+  if (!canReroll(s.coin, s.shop)) return
+  s.coin -= rerollCost(s.shop)
+  if (!s.shop.endless) s.shop.rerolls++
+  stock(s)
+}
+
+export const canExpel = (shop: Shop, item: Item) => shop.expelled.length < EXPELS && !shop.expelled.includes(item.kind)
+
+// 移除選取的物品與貨架上的同名物品
+export function expel(s: Store, uid: number) {
+  const item = s.items.find((i) => i.uid === uid)
+  if (!item || !canExpel(s.shop, item)) return
+  s.shop.expelled.push(item.kind)
+  s.items = s.items.filter((i) => i.uid !== uid && (i.pos || i.kind !== item.kind))
+}

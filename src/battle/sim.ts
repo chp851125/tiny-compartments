@@ -1,5 +1,5 @@
-import { equipped, initialOpen, stock } from '../bag/bag'
-import type { Item } from '../bag/bag'
+import { equipped, initialOpen, newShop, stock } from '../bag/bag'
+import type { Item, Shop } from '../bag/bag'
 import { CITY_HP, ENEMIES, FIELD, RANGE, WAVE_COUNT, waveQueue } from './data'
 import type { EnemyKind, WeaponDef } from './data'
 
@@ -29,6 +29,7 @@ export type Game = {
   queue: EnemyKind[]
   spawnIn: number
   items: Item[]
+  shop: Shop
   open: Set<number>
   weapons: WeaponDef[]
   reloads: number[]
@@ -43,12 +44,9 @@ const SHOT_SPEED = 520
 const ATTACK_INTERVAL = 1.2
 
 export function newGame(): Game {
-  let uid = 1
-  const nextId = () => uid++
   // 開局藥匣內附一件袖箭匣
-  const starter: Item = { uid: nextId(), kind: 'sleeve', tier: 0, rot: 0, pos: { x: 3, y: 2 } }
-  const items = [starter, ...stock(nextId)]
-  return {
+  const starter: Item = { uid: 1, kind: 'sleeve', tier: 0, rot: 0, pos: { x: 3, y: 2 } }
+  const game: Game = {
     phase: 'ready',
     wave: 1,
     cityHp: CITY_HP,
@@ -56,15 +54,18 @@ export function newGame(): Game {
     coin: 0,
     queue: [],
     spawnIn: 0,
-    items,
+    items: [starter],
+    shop: newShop(),
     open: initialOpen(),
     weapons: [],
     reloads: [],
     enemies: [],
     shots: [],
     blasts: [],
-    nextId: uid,
+    nextId: 2,
   }
+  stock(game)
+  return game
 }
 
 export function startWave(g: Game) {
@@ -188,7 +189,7 @@ export function step(g: Game, dt: number) {
     else {
       g.wave++
       g.phase = 'ready'
-      g.items.push(...stock(() => g.nextId++))
+      stock(g)
     }
   }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
+import { expel, reroll } from '../bag/bag'
 import ShopScreen from '../bag/ShopScreen'
 import { EnemyArt, Hero, Road, Wall } from './art'
 import { CITY_HP, ENEMIES, FIELD, WAVE_COUNT } from './data'
@@ -60,10 +61,23 @@ export default function BattleScreen() {
         wave={g.wave}
         waves={WAVE_COUNT}
         coin={g.coin}
+        shop={g.shop}
         items={g.items}
         open={g.open}
         onChange={(items) => {
           g.items = items
+          redraw()
+        }}
+        onReroll={() => {
+          reroll(g)
+          redraw()
+        }}
+        onExpel={(uid) => {
+          expel(g, uid)
+          redraw()
+        }}
+        onToggleEndless={() => {
+          g.shop.endless = !g.shop.endless
           redraw()
         }}
         onStart={start}
