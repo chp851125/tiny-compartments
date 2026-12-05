@@ -4,8 +4,7 @@ import { CITY_HP, ENEMIES, FIELD, RANGE, WAVE_COUNT, waveQueue } from './data'
 import type { EnemyKind, WeaponDef } from './data'
 import { TRAIT_REROLLS, boosted, coinBonus, critChance, critMultiplier, leavesFire, levelUp, reloadTime, shotCount } from './traits'
 import type { Trait } from './traits'
-import { newUpgrades, shiftCity } from './upgrades'
-import type { Upgrades } from './upgrades'
+import { shiftCity } from './city'
 
 export type Enemy = {
   id: number
@@ -82,7 +81,6 @@ export type Game = {
   shop: Shop
   open: Set<number>
   unlocks: number
-  upgrades: Upgrades
   cityDebt: number
   auxCity: number
   repairIn: number
@@ -131,7 +129,6 @@ export function newGame(bossSet = 0): Game {
     shop: newShop(),
     open: initialOpen(),
     unlocks: 0,
-    upgrades: newUpgrades(),
     cityDebt: 0,
     auxCity: 0,
     repairIn: REPAIR_EVERY,

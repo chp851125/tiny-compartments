@@ -5,19 +5,11 @@ const INK = '#3b2418'
 const stroke = { stroke: INK, strokeWidth: 3, strokeLinejoin: 'round', strokeLinecap: 'round' } as const
 
 export function Road() {
-  const slabs = []
-  for (let row = -8; row < 9; row++) {
-    for (let col = 0; col < 3; col++) {
-      slabs.push(
-        <rect key={`${row}-${col}`} x={82 + col * 76 + (row % 2) * 8} y={row * 46 - 6} width={66} height={38} rx={10} fill="#f1dcb4" {...stroke} strokeWidth={2} />,
-      )
-    }
-  }
   return (
     <g>
       <rect y={-400} width={FIELD.width} height={FIELD.height + 400} fill="#9cc47e" />
       <rect x={70} y={-400} width={250} height={FIELD.wallY + 400} fill="#e0c690" {...stroke} />
-      {slabs}
+      <path d="M104 60h34M236 138h40M122 236h28M214 318h36M96 402h30M250 452h28" stroke="#c9ab74" strokeWidth={3} strokeLinecap="round" />
     </g>
   )
 }

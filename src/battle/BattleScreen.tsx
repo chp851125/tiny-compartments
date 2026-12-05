@@ -7,7 +7,6 @@ import { BOSS_SETS, ENEMIES, FIELD, WAVE_COUNT } from './data'
 import { BEAM_LIFE, HEX_LIFE, RAGE_MAX, SWORD_LIFE, canUltimate, newGame, startWave, step, ultimate } from './sim'
 import TraitPicker from './TraitPicker'
 import { expNeeded, pickTrait, reloadTime, rerollTraits } from './traits'
-import { buyUpgrade, resetUpgrades } from './upgrades'
 import './battle.css'
 
 export default function BattleScreen() {
@@ -74,17 +73,8 @@ export default function BattleScreen() {
         items={g.items}
         open={g.open}
         unlocks={g.unlocks}
-        upgrades={g.upgrades}
         onUnlock={(x, y) => {
           unlock(g, x, y)
-          redraw()
-        }}
-        onBuyUpgrade={(id) => {
-          buyUpgrade(g, id)
-          redraw()
-        }}
-        onResetUpgrades={() => {
-          resetUpgrades(g)
           redraw()
         }}
         onChange={(items) => {
