@@ -211,3 +211,13 @@
   height: 30px;
   margin-bottom: 2px;
 }
+
+.city.hurt {
+  animation: jolt 0.3s linear infinite;
+  border-color: #d9bd7a;
+}
+
+@keyframes jolt {
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}

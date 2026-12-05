@@ -25,7 +25,13 @@ export type Enemy = {
   burn: number
   burnDamage: number
   burnTick: number
+  lunge: number
+  pushed: number
 }
+
+export type Pop = { id: number; x: number; y: number; value: number; crit: boolean; age: number }
+
+export type Corpse = { id: number; kind: EnemyKind; x: number; y: number; age: number }
 
 export type Hex = { id: number; x: number; y: number; age: number; damage: number }
 
@@ -57,6 +63,13 @@ const RAMP_MAX = 0.5
 const REPAIR_EVERY = 15
 export const HEX_LIFE = 0.6
 export const SWORD_LIFE = 0.6
+export const POP_LIFE = 0.7
+export const CORPSE_LIFE = 0.5
+export const LUNGE_TIME = 0.3
+export const PUSH_TIME = 0.25
+export const SWING_TIME = 0.25
+export const SHAKE_TIME = 0.3
+const POP_MAX = 40
 export const RAGE_MAX = 60
 const ULT_DAMAGE = 60
 
@@ -101,6 +114,11 @@ export type Game = {
   stun: number
   hexes: Hex[]
   swords: { id: number; x: number; y: number; age: number }[]
+  time: number
+  swing: number
+  shake: number
+  pops: Pop[]
+  corpses: Corpse[]
 }
 
 const ORIGIN = { x: FIELD.width / 2, y: FIELD.wallY + 60 }
@@ -149,6 +167,11 @@ export function newGame(bossSet = 0): Game {
     stun: 0,
     hexes: [],
     swords: [],
+    time: 0,
+    swing: 0,
+    shake: 0,
+    pops: [],
+    corpses: [],
   }
   stock(game)
   return game
@@ -194,6 +217,8 @@ function addEnemy(g: Game, kind: EnemyKind, x: number, y: number) {
     burn: 0,
     burnDamage: 0,
     burnTick: 0,
+    lunge: 0,
+    pushed: 0,
   })
 }
 
@@ -203,12 +228,19 @@ function spawn(g: Game) {
   addEnemy(g, kind, def.boss ? FIELD.width / 2 : 70 + Math.random() * (FIELD.width - 140), -def.radius)
 }
 
+function hurtCity(g: Game, amount: number) {
+  g.cityHp = Math.max(0, g.cityHp - amount)
+  g.shake = SHAKE_TIME
+}
+
 function act(g: Game, e: Enemy, dt: number) {
   const def = ENEMIES[e.kind]
   const wallStop = FIELD.wallY - def.radius
   const casting = def.caster && e.casts > 0
   const stopY = casting ? FIELD.wallY - def.caster!.distance : wallStop
   e.hit = Math.max(0, e.hit - dt)
+  e.lunge = Math.max(0, e.lunge - dt)
+  e.pushed = Math.max(0, e.pushed - dt)
   e.vuln = Math.max(0, e.vuln - dt)
   const slowed = e.slow > 0 ? SLOW_FACTOR : 1
   e.slow = Math.max(0, e.slow - dt)
@@ -258,19 +290,20 @@ function act(g: Game, e: Enemy, dt: number) {
 
   e.dashing = 0
   if (def.explode) {
-    g.cityHp = Math.max(0, g.cityHp - def.damage)
+    hurtCity(g, def.damage)
     g.blasts.push({ id: g.nextId++, x: e.x, y: e.y, radius: 36, age: 0 })
     e.hp = 0
     return
   }
   e.cooldown -= dt
   if (e.cooldown > 0) return
+  e.lunge = LUNGE_TIME
   if (casting) {
     g.hexes.push({ id: g.nextId++, x: e.x, y: e.y, age: 0, damage: def.damage })
     e.casts--
     e.cooldown = def.caster!.every
   } else {
-    g.cityHp = Math.max(0, g.cityHp - def.damage)
+    hurtCity(g, def.damage)
     e.cooldown = ATTACK_INTERVAL
     const reflect = auxTotal(g.items, 'reflect')
     if (reflect) damage(g, e, def.damage * reflect)
@@ -301,9 +334,12 @@ function pickTarget(g: Game, weapon: WeaponDef, skip?: Enemy) {
   return list.sort((a, b) => b.y - a.y)[0]
 }
 
-function damage(g: Game, e: Enemy, amount: number, charge = true) {
+function damage(g: Game, e: Enemy, amount: number, charge = true, crit = false) {
   if (e.hp <= 0) return
-  e.hp -= e.vuln > 0 ? amount * VULN_BONUS : amount
+  const dealt = e.vuln > 0 ? amount * VULN_BONUS : amount
+  e.hp -= dealt
+  g.pops.push({ id: g.nextId++, x: e.x + (Math.random() - 0.5) * 24, y: e.y - ENEMIES[e.kind].radius, value: Math.max(1, Math.round(dealt)), crit, age: 0 })
+  if (g.pops.length > POP_MAX) g.pops.shift()
   e.hit = 0.12
   if (e.hp <= 0) {
     g.expPart += ENEMIES[e.kind].exp * (1 + auxTotal(g.items, 'exp'))
@@ -327,7 +363,7 @@ function hitArea(g: Game, x: number, y: number, radius: number, amount: number) 
 // 兵器命中：傷害加上附帶效果；首領不受擊退，暈眩減半
 function strike(g: Game, e: Enemy, w: WeaponDef, amount = w.attack) {
   if (e.hp <= 0) return
-  damage(g, e, amount)
+  damage(g, e, amount, true, w.crit)
   const boss = !!ENEMIES[e.kind].boss
   if (w.vuln) e.vuln = w.vuln
   if (w.slow) e.slow = w.slow
@@ -337,7 +373,10 @@ function strike(g: Game, e: Enemy, w: WeaponDef, amount = w.attack) {
     e.burn = w.burn
     e.burnDamage = amount * BURN_RATE
   }
-  if (w.knock && !boss) e.y = Math.max(Math.min(0, e.y), e.y - w.knock)
+  if (w.knock && !boss) {
+    e.y = Math.max(Math.min(0, e.y), e.y - w.knock)
+    e.pushed = PUSH_TIME
+  }
 }
 
 function explode(g: Game, w: WeaponDef, x: number, y: number, radius: number, amount: number) {
@@ -379,10 +418,11 @@ function attack(g: Game, slot: number, weapon: WeaponDef, target: Enemy, offset:
   const boost = boosted(g, weapon)
   const volley = ++g.volleys[slot]
   const sure = !!boost.critEvery && volley % boost.critEvery === 0
-  const rolled = (): WeaponDef => ({
-    ...boost,
-    attack: boost.attack * (boost.hit ?? 1) * (sure || Math.random() < critChance(g) ? critMultiplier(g) : 1),
-  })
+  const rolled = (): WeaponDef => {
+    const crit = sure || Math.random() < critChance(g)
+    return { ...boost, crit, attack: boost.attack * (boost.hit ?? 1) * (crit ? critMultiplier(g) : 1) }
+  }
+  g.swing = SWING_TIME
 
   if (boost.mode === 'beam') return beam(g, rolled(), target, offset)
   if (boost.mode === 'flame') {
@@ -465,6 +505,12 @@ function burnArea(g: Game, f: Flame, dt: number) {
 export function step(g: Game, dt: number) {
   if (g.phase !== 'fighting' || g.offer) return
 
+  g.time += dt
+  g.swing = Math.max(0, g.swing - dt)
+  g.shake = Math.max(0, g.shake - dt)
+  g.pops = g.pops.filter((p) => (p.age += dt) < POP_LIFE)
+  g.corpses = g.corpses.filter((c) => (c.age += dt) < CORPSE_LIFE)
+
   g.spawnIn -= dt
   if (g.queue.length && g.spawnIn <= 0) {
     spawn(g)
@@ -480,7 +526,7 @@ export function step(g: Game, dt: number) {
 
   for (const h of g.hexes) {
     h.age += dt
-    if (h.age >= HEX_LIFE) g.cityHp = Math.max(0, g.cityHp - h.damage)
+    if (h.age >= HEX_LIFE) hurtCity(g, h.damage)
   }
   g.hexes = g.hexes.filter((h) => h.age < HEX_LIFE)
   g.swords = g.swords.filter((s) => (s.age += dt) < SWORD_LIFE)
@@ -539,6 +585,7 @@ export function step(g: Game, dt: number) {
   const dead = g.enemies.filter((e) => e.hp <= 0)
   g.enemies = g.enemies.filter((e) => e.hp > 0)
   for (const e of dead) {
+    g.corpses.push({ id: e.id, kind: e.kind, x: e.x, y: e.y, age: 0 })
     const split = ENEMIES[e.kind].split
     if (!split) continue
     for (let i = 0; i < split.count; i++) addEnemy(g, split.kind, e.x + (i - (split.count - 1) / 2) * 34, Math.max(0, e.y - (i % 2) * 30))
@@ -548,14 +595,17 @@ export function step(g: Game, dt: number) {
   if (g.cityHp <= 0) {
     g.phase = 'lost'
   } else if (!g.queue.length && !g.enemies.length) {
+    g.hexes = []
+    if (g.corpses.length || g.pops.length || g.swords.length) return levelUp(g)
     g.shots = []
     g.flyers = []
     g.flames = []
     g.beams = []
     g.blasts = []
     g.fires = []
-    g.hexes = []
     g.swords = []
+    g.swing = 0
+    g.shake = 0
     if (g.wave >= WAVE_COUNT) g.phase = 'won'
     else {
       g.unlocks += unlocksAfter(g.wave)

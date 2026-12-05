@@ -31,6 +31,7 @@ export type WeaponDef = {
   ricochet?: boolean
   critEvery?: number
   ramp?: number
+  crit?: boolean
 }
 
 export type EnemyKind = 'zombie' | 'hopper' | 'wisp' | 'priest' | 'ox' | 'oxGeneral' | 'zombieKing' | 'wispMother' | 'oxKing'

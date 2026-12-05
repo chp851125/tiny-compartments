@@ -3,8 +3,9 @@ import type { CSSProperties } from 'react'
 import { expel, reroll, unlock } from '../bag/bag'
 import ItemIcon from '../bag/ItemIcon'
 import ShopScreen from '../bag/ShopScreen'
-import { EnemyArt, Hero, Road, Wall } from './art'
-import { BOSS_SETS, ENEMIES, FIELD, WAVE_COUNT } from './data'
+import { Road, Wall } from './art'
+import { BOSS_SETS, FIELD, WAVE_COUNT } from './data'
+import { DamageNumber, Defender, Dissolve, EnemySprite } from './fx'
 import { BEAM_LIFE, HEX_LIFE, RAGE_MAX, SWORD_LIFE, canUltimate, newGame, startWave, step, ultimate } from './sim'
 import TraitPicker from './TraitPicker'
 import { expNeeded, pickTrait, reloadTime, rerollTraits } from './traits'
@@ -45,7 +46,7 @@ export default function BattleScreen() {
   const togglePause = () => {
     if (game.current.phase === 'fighting' && !game.current.offer) setPaused((p) => !p)
   }
-  const toggleSpeed = () => setSpeed((s) => (s === 1 ? 2 : 1))
+  const toggleSpeed = () => setSpeed((s) => (s === 4 ? 1 : s * 2))
 
   const unleash = () => {
     if (!control.current.paused) ultimate(game.current)
@@ -114,25 +115,12 @@ export default function BattleScreen() {
           {g.fires.map((f) => (
             <circle key={f.id} cx={f.x} cy={f.y} r={f.radius} fill="#9c3b2e" stroke="#d9bd7a" strokeWidth={4} strokeDasharray="10 8" opacity={0.4} />
           ))}
-          {[...g.enemies].sort((a, b) => a.y - b.y).map((e) => {
-            const { radius: r, boss } = ENEMIES[e.kind]
-            return (
-              <g key={e.id} transform={`translate(${e.x} ${e.y})`} opacity={Math.min(1, (e.y + r) / 60) * (e.hit ? 0.6 : 1)}>
-                <EnemyArt kind={e.kind} />
-                {boss && (
-                  <text y={-r - 20} textAnchor="middle" fontSize={15} fontWeight={700} fill="#ece6d8" stroke="#23211e" strokeWidth={4} paintOrder="stroke">{boss}</text>
-                )}
-                {(boss || e.hp < e.maxHp) && (
-                  <g>
-                    <rect x={-r} y={-r - 14} width={r * 2} height={6} rx={3} fill="#23211e" />
-                    <rect x={-r} y={-r - 14} width={Math.max(0, (r * 2 * e.hp) / e.maxHp)} height={6} rx={3} fill="#9c3b2e" />
-                  </g>
-                )}
-              </g>
-            )
-          })}
-          <Wall />
-          <Hero />
+          {g.corpses.map((c) => <Dissolve key={c.id} c={c} />)}
+          {[...g.enemies].sort((a, b) => a.y - b.y).map((e) => <EnemySprite key={e.id} e={e} time={g.time} />)}
+          <g transform={`translate(${Math.sin(g.shake * 70) * g.shake * 14} 0)`}>
+            <Wall />
+            <Defender g={g} />
+          </g>
           {g.flames.map((f) => (
             <g key={f.id}>
               <path d={`M${FIELD.width / 2} ${FIELD.wallY + 40}L${f.x} ${f.y}`} stroke="#9c3b2e" strokeWidth={10} strokeLinecap="round" strokeDasharray="14 12" strokeDashoffset={-f.age * 120} />
@@ -184,6 +172,7 @@ export default function BattleScreen() {
           {g.blasts.map((b) => (
             <circle key={b.id} cx={b.x} cy={b.y} r={b.radius * (0.5 + b.age * 1.4)} fill="#d9bd7a" stroke="#9c3b2e" strokeWidth={5} opacity={1 - b.age / 0.35} />
           ))}
+          {g.pops.map((p) => <DamageNumber key={p.id} p={p} />)}
         </svg>
 
         {(g.phase === 'won' || g.phase === 'lost') && (
@@ -221,7 +210,7 @@ export default function BattleScreen() {
         )}
       </div>
 
-      <div className="city">
+      <div className={`city ${g.shake > 0 && g.phase === 'fighting' ? 'hurt' : ''}`}>
         <div style={{ width: `${(g.cityHp / g.cityMax) * 100}%` }} />
         <span>城防 {g.cityHp}/{g.cityMax}</span>
       </div>
