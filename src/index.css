@@ -1,8 +1,8 @@
 body {
   margin: 0;
-  background: #5a3826;
-  color: #3b2418;
-  font-family: system-ui, sans-serif;
+  background: #3f3a33;
+  color: #23211e;
+  font-family: 'Kaiti TC', 'BiauKai', 'DFKai-SB', 'KaiTi', serif;
 }
 
 .app {
@@ -11,5 +11,5 @@ body {
   margin: 0 auto;
   display: grid;
   place-content: center;
-  background: #f6e5bd;
+  background: #ece6d8;
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import { EXPELS, FREE_REROLLS, ITEMS, MAX_REROLLS, SIZE, TIERS, canExpel, canMerge, canPlace, canReroll, canUnlock, cellKey, itemAt, merge, occupied, rerollCost, rotate, shapeCells } from './bag'
 import type { Cell, Item, Shop } from './bag'
+import ItemIcon from './ItemIcon'
 import './shop.css'
 
 type Drag = { uid: number; rot: number; grab: Cell; startX: number; startY: number; x: number; y: number; moved: boolean }
@@ -28,7 +29,7 @@ function Shape({ item, style, className = '', ...rest }: { item: Item; style?: C
   const h = Math.max(...cells.map((c) => c.y)) + 1
   const has = (x: number, y: number) => cells.some((c) => c.x === x && c.y === y)
   return (
-    <div className={`item tier${item.tier} ${w === 1 ? 'narrow' : ''} ${className}`} style={{ '--w': w, '--h': h, ...style } as CSSProperties}>
+    <div className={`item tier${item.tier} ${w === 1 ? 'narrow' : ''} ${className}`} style={{ '--w': w, '--h': h, '--rot': item.rot, ...style } as CSSProperties}>
       {cells.map((c) => (
         <i
           key={`${c.x},${c.y}`}
@@ -40,6 +41,7 @@ function Shape({ item, style, className = '', ...rest }: { item: Item; style?: C
           style={{ '--x': c.x, '--y': c.y } as CSSProperties}
         />
       ))}
+      <ItemIcon kind={item.kind} />
       <span>
         {ITEMS[item.kind].name}
         <small>{TIERS[item.tier]}</small>
