@@ -13,6 +13,7 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
   width: min(100% - 16px, 44dvh);
   margin: 8px auto;
   aspect-ratio: 1;
@@ -24,6 +25,8 @@
 
 .box b {
   display: grid;
+  min-height: 0;
+  overflow: hidden;
   place-content: center;
   color: #e2dac8;
   background: #6d655a;

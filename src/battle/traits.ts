@@ -7,6 +7,8 @@ export const ROMAN = ['I', 'II', 'III']
 export const TRAIT_REROLLS = 3
 export const CRIT_MULTIPLIER = 1.5
 const TIER_ODDS = [0.65, 0.27, 0.08]
+// 每個選項抽到專屬特性的機率
+const SPECIAL_ODDS = 0.08
 
 type General = { name: string; values: number[]; text: (v: number) => string }
 type Special = { name: string; tag: Tag; text: string }
@@ -66,16 +68,15 @@ export function boosted(g: Game, w: WeaponDef): WeaponDef {
 
 function roll(g: Game): Trait[] {
   const tags = new Set(g.items.filter((i) => i.pos).map((i) => ITEMS[i.kind].tag))
-  const pool: (GeneralId | SpecialId)[] = [
-    ...(Object.keys(GENERAL) as GeneralId[]),
-    ...(Object.keys(SPECIAL) as SpecialId[]).filter((id) => tags.has(SPECIAL[id].tag as Tag) && !has(g, id)),
-  ]
+  const generals = Object.keys(GENERAL) as GeneralId[]
+  const specials = (Object.keys(SPECIAL) as SpecialId[]).filter((id) => tags.has(SPECIAL[id].tag as Tag) && !has(g, id))
+  const draw = <T,>(pool: T[]) => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]
   return Array.from({ length: 3 }, (): Trait => {
-    const [id] = pool.splice(Math.floor(Math.random() * pool.length), 1)
-    if (!(id in GENERAL)) return { id: id as SpecialId }
+    if (specials.length && Math.random() < SPECIAL_ODDS) return { id: draw(specials) }
+    const id = draw(generals)
     let r = Math.random()
     const tier = TIER_ODDS.findIndex((odds) => (r -= odds) < 0)
-    return { id: id as GeneralId, tier: Math.max(0, tier) }
+    return { id, tier: Math.max(0, tier) }
   })
 }
 
@@ -100,7 +101,7 @@ export function pickTrait(g: Game, index: number) {
 }
 
 export function rerollTraits(g: Game) {
-  if (!g.offer || g.traitRerolls <= 0) return
-  g.traitRerolls--
+  if (!g.offer || (!g.shop.endless && g.traitRerolls <= 0)) return
+  if (!g.shop.endless) g.traitRerolls--
   g.offer = roll(g)
 }

@@ -2,6 +2,8 @@ body {
   margin: 0;
   background: #3f3a33;
   color: #23211e;
+  -webkit-user-select: none;
+  user-select: none;
   font-family: 'Kaiti TC', 'BiauKai', 'DFKai-SB', 'KaiTi', serif;
 }
 

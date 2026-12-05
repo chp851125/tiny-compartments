@@ -57,13 +57,49 @@ export function Wall() {
 export function Hero() {
   return (
     <g transform={`translate(${FIELD.width / 2} ${FIELD.wallY + 20})`}>
-      <path d="M-13 9Q-31 20 -30 50L-37 92Q0 101 37 92L30 50Q31 20 13 9Q0 4 -13 9Z" fill="#f4f1e8" {...stroke} />
-      <path d="M-23 53Q0 59 23 53M-9 60L-14 94M9 60Q17 76 26 91M-13 12Q0 27 13 12" fill="none" stroke="#4c6272" strokeWidth={2.4} />
-      <ellipse cy={-5} rx={10} ry={13} fill={INK} />
-      <circle cy={-22} r={5.5} fill={INK} />
-      <path d="M-6 -18H6M5 -18q17 9 9 32" fill="none" stroke={RED} strokeWidth={2.2} strokeLinecap="round" />
-      <path d="M40 4L-33 94" stroke={INK} strokeWidth={4} strokeLinecap="round" />
-      <path d="M30 6L47 20" stroke={GOLD} strokeWidth={3} strokeLinecap="round" />
+      {/* 靴 */}
+      <path d="M-17 86L-19 97H-6L-7 88ZM7 88L6 97H19L17 86Z" fill="#33352f" {...stroke} />
+      {/* 衣身與下襬 */}
+      <path d="M-8 8Q-22 11 -25 22L-18 50Q-26 70 -33 90Q-20 95 -9 91Q0 97 10 92Q22 96 33 89Q26 70 18 50L25 22Q22 11 8 8Z" fill="#f4f1e8" {...stroke} />
+      <path d="M-30 86Q-20 90 -9 86Q0 92 10 87Q21 91 30 85" fill="none" stroke="#4c6272" strokeWidth={3} />
+      <path d="M-13 59Q-17 74 -21 85M-3 60Q-1 76 -6 87M8 59Q15 73 16 86M-14 23Q-11 34 -13 45M13 22Q8 33 11 45" fill="none" stroke="#8d8a82" strokeWidth={0.9} strokeLinecap="round" />
+      {/* 垂袖與手 */}
+      {[-1, 1].map((side) => (
+        <g key={side} transform={`scale(${side} 1)`}>
+          <circle cx={29} cy={62} r={3.4} fill="#d8c8aa" {...stroke} strokeWidth={1} />
+          <path d="M15 13Q27 16 30 29L38 59Q31 66 22 60Q21 44 18 30Z" fill="#f4f1e8" {...stroke} />
+          <path d="M23 56Q30 61 37 55" fill="none" stroke="#4c6272" strokeWidth={3} />
+          <path d="M24 28Q27 41 30 50M20 31L25 37" fill="none" stroke="#8d8a82" strokeWidth={0.9} strokeLinecap="round" />
+        </g>
+      ))}
+      {/* 肩背雲紋與衣領 */}
+      <path d="M-17 18Q-10 15 -8 20Q-9 25 -13 23M17 18Q10 15 8 20Q9 25 13 23M-8 9Q0 17 8 9" fill="none" stroke="#4c6272" strokeWidth={1.6} strokeLinecap="round" />
+      {/* 腰帶、結繩與玉佩 */}
+      <path d="M-19 47Q0 53 19 47L19 56Q0 62 -19 56Z" fill="#4c6272" {...stroke} strokeWidth={1.2} />
+      <path d="M-18 51.5Q0 57.5 18 51.5" fill="none" stroke={GOLD} strokeWidth={0.9} />
+      <path d="M-10 57Q-13 68 -17 75M-8 58Q-8 69 -9 78" fill="none" stroke="#4c6272" strokeWidth={2.2} strokeLinecap="round" />
+      <path d="M13 58V66" stroke={RED} strokeWidth={1} />
+      <circle cx={13} cy={69} r={3} fill="#9bab8c" {...stroke} strokeWidth={0.9} />
+      <path d="M13 72L11 81M13 72V82M13 72L15 81" stroke={RED} strokeWidth={0.9} strokeLinecap="round" />
+      {/* 頸、耳、披髮與髮髻 */}
+      <path d="M-4 3V10Q0 12 4 10V3Z" fill="#d8c8aa" {...stroke} strokeWidth={1} />
+      <path d="M-9 -8q-4 1 -2 6M9 -8q4 1 2 6" fill="#d8c8aa" {...stroke} strokeWidth={1} />
+      <path d="M0 -19Q-11 -18 -10 -6Q-9 5 -6 9L-9 27Q-4 22 -3 18L0 33Q3 22 4 18L8 25Q6 14 6 9Q9 5 10 -6Q11 -18 0 -19Z" fill={INK} />
+      <path d="M-6 -12Q-8 0 -3 12M0 -14Q-1 4 0 24M6 -12Q8 0 3 12" fill="none" stroke="#8d8a82" strokeWidth={0.7} strokeLinecap="round" opacity={0.8} />
+      <ellipse cy={-22} rx={5.5} ry={5} fill={INK} />
+      <path d="M-3 -25Q0 -26.5 3 -24.5" fill="none" stroke="#8d8a82" strokeWidth={0.7} />
+      <path d="M-11 -24L11 -21" stroke={GOLD} strokeWidth={1.4} strokeLinecap="round" />
+      <path d="M-5.5 -18Q0 -16 5.5 -18M5 -18Q19 -12 15 2Q13 8 18 13M5 -17Q11 -8 8 0" fill="none" stroke={RED} strokeWidth={2} strokeLinecap="round" />
+      {/* 斜背長劍 */}
+      <path d="M-3 22L16 40" stroke="#7a5f45" strokeWidth={2.6} />
+      <path d="M31 15L-32 93" stroke={INK} strokeWidth={6.5} strokeLinecap="round" />
+      <path d="M31 15L-32 93" stroke="#5d554a" strokeWidth={3.5} strokeLinecap="round" />
+      <path d="M13 37L9 42M-26 86L-31 92" stroke={GOLD} strokeWidth={4.5} />
+      <path d="M26 10L37 20" stroke={GOLD} strokeWidth={3.5} strokeLinecap="round" />
+      <path d="M32 14L43 1" stroke={INK} strokeWidth={5} strokeLinecap="round" />
+      <path d="M35 11L36.5 12.5M38 7.5L39.5 9M41 4L42.5 5.5" stroke={GOLD} strokeWidth={1} />
+      <circle cx={44} cy={0} r={2.4} fill={GOLD} {...stroke} strokeWidth={1} />
+      <path d="M44 1Q51 6 48 17" fill="none" stroke={RED} strokeWidth={1.6} strokeLinecap="round" />
     </g>
   )
 }

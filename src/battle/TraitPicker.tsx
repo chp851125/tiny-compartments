@@ -27,7 +27,7 @@ export default function TraitPicker({ offer, rerolls, onPick, onReroll }: Props)
           </button>
         )
       })}
-      <button className="reroll" onClick={onReroll} disabled={rerolls <= 0}>重整（餘 {rerolls}）</button>
+      <button className="reroll" onClick={onReroll} disabled={rerolls <= 0}>重整（{rerolls === Infinity ? '不限次' : `餘 ${rerolls}`}）</button>
     </div>
   )
 }

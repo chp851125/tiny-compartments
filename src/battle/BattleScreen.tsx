@@ -205,7 +205,7 @@ export default function BattleScreen({ endless, onExit }: { endless: boolean; on
         {g.offer && (
           <TraitPicker
             offer={g.offer}
-            rerolls={g.traitRerolls}
+            rerolls={endless ? Infinity : g.traitRerolls}
             onPick={(i) => {
               pickTrait(g, i)
               redraw()
