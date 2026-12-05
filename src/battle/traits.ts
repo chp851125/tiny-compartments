@@ -2,7 +2,6 @@ import { ITEMS, auxTotal } from '../bag/bag'
 import { CITY_HP } from './data'
 import type { Tag, WeaponDef } from './data'
 import type { Game } from './sim'
-import { upgradeBonus } from './upgrades'
 
 export const ROMAN = ['I', 'II', 'III']
 export const TRAIT_REROLLS = 3
@@ -51,17 +50,17 @@ const hasFor = (g: Game, w: WeaponDef, ids: Partial<Record<Tag, SpecialId>>) => 
   return !!id && has(g, id)
 }
 
-export const coinBonus = (g: Game) => total(g, 'coin') + upgradeBonus(g, 'coin') + auxTotal(g.items, 'coin')
+export const coinBonus = (g: Game) => total(g, 'coin') + auxTotal(g.items, 'coin')
 export const critChance = (g: Game) => total(g, 'crit') + auxTotal(g.items, 'crit')
 export const critMultiplier = (g: Game) => CRIT_MULTIPLIER + auxTotal(g.items, 'critDamage')
 export const reloadTime = (g: Game, w: WeaponDef) =>
-  values(g, 'reload').reduce((r, v) => r * (1 - v), w.reload * (1 - upgradeBonus(g, 'reload')) * (hasFor(g, w, { 召喚: 'rally' }) ? 0.8 : 1))
+  values(g, 'reload').reduce((r, v) => r * (1 - v), w.reload * (hasFor(g, w, { 召喚: 'rally' }) ? 0.8 : 1))
 export const shotCount = (g: Game, w: WeaponDef) => (hasFor(g, w, { 普通: 'volley', 穿透: 'twin', 召喚: 'spirit' }) ? 2 : 1)
 export const leavesFire = (g: Game, w: WeaponDef) => w.tag === '範圍' && has(g, 'ember')
 
 export function boosted(g: Game, w: WeaponDef): WeaponDef {
   const special = hasFor(g, w, { 普通: 'pierce', 穿透: 'lance' }) ? 0.3 : 0
-  const bonus = 1 + total(g, 'damage') + upgradeBonus(g, 'damage') + auxTotal(g.items, 'damage') + special
+  const bonus = 1 + total(g, 'damage') + auxTotal(g.items, 'damage') + special
   return { ...w, attack: w.attack * bonus, blast: w.blast && w.blast * (has(g, 'wide') ? 1.35 : 1) }
 }
 

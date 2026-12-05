@@ -171,8 +171,3 @@
 .shop .overlay.traits {
   z-index: 5;
 }
-
-.shop .upgrade-actions {
-  display: flex;
-  gap: 8px;
-}
