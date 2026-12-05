@@ -116,7 +116,11 @@ export const auxTotal = (items: Item[], stat: AuxStat) =>
 const UNLOCK_WAVES = [2, 4, 6, 8]
 const UNLOCK_POINTS = 6
 
-export const unlocksAfter = (wave: number) => (UNLOCK_WAVES.includes(wave) ? UNLOCK_POINTS : 0)
+// 尋常模式第 15、25…85 波後另給啟封點數；不超過藥匣剩餘格數
+export const unlocksAfter = (wave: number, endless: boolean, used: number) => {
+  const due = UNLOCK_WAVES.includes(wave) || (!endless && wave % 10 === 5 && wave >= 15 && wave <= 85)
+  return due ? Math.min(UNLOCK_POINTS, SIZE * SIZE - used) : 0
+}
 
 // 只能啟封與已啟封格上下左右相鄰的格子
 export function canUnlock(open: Set<number>, x: number, y: number) {
