@@ -80,7 +80,8 @@ export function waveQueue(wave: number, bossSet: number): EnemyKind[] {
     if (wave >= 3 && i % 4 === 1) return 'hopper'
     return 'zombie'
   })
-  const boss = BOSS_SETS[bossSet][wave]
+  // 無限模式每 10 波換另一組菁英／首領
+  const boss = BOSS_SETS[(bossSet + Math.floor((wave - 1) / WAVE_COUNT)) % BOSS_SETS.length][((wave - 1) % WAVE_COUNT) + 1]
   if (boss) queue.splice(Math.floor(queue.length / 2), 0, boss)
   return queue
 }

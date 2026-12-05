@@ -1,9 +1,10 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { expel, reroll, unlock } from '../bag/bag'
+import { ITEMS, expel, reroll, unlock } from '../bag/bag'
 import ItemIcon from '../bag/ItemIcon'
 import ShopScreen from '../bag/ShopScreen'
 import { Road, Wall } from './art'
+import DetailPanel from './DetailPanel'
 import { BOSS_SETS, FIELD, WAVE_COUNT } from './data'
 import { DamageNumber, Defender, Dissolve, EnemySprite } from './fx'
 import { BEAM_LIFE, HEX_LIFE, RAGE_MAX, SWORD_LIFE, canUltimate, newGame, startWave, step, ultimate } from './sim'
@@ -11,13 +12,15 @@ import TraitPicker from './TraitPicker'
 import { expNeeded, pickTrait, reloadTime, rerollTraits } from './traits'
 import './battle.css'
 
-export default function BattleScreen() {
-  const game = useRef(newGame())
+export default function BattleScreen({ endless, onExit }: { endless: boolean; onExit: () => void }) {
+  const game = useRef<ReturnType<typeof newGame>>(null!)
+  game.current ??= newGame(0, endless)
   const [, redraw] = useReducer((n: number) => n + 1, 0)
   const [paused, setPaused] = useState(false)
   const [speed, setSpeed] = useState(1)
+  const [detail, setDetail] = useState(false)
   const control = useRef({ paused, speed })
-  control.current = { paused, speed }
+  control.current = { paused: paused || detail, speed }
 
   useEffect(() => {
     let last = performance.now()
@@ -39,7 +42,7 @@ export default function BattleScreen() {
     redraw()
   }
   const restart = () => {
-    game.current = newGame((game.current.bossSet + 1) % BOSS_SETS.length)
+    game.current = newGame((game.current.bossSet + 1) % BOSS_SETS.length, endless)
     setPaused(false)
     redraw()
   }
@@ -54,7 +57,7 @@ export default function BattleScreen() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') togglePause()
+      if (e.key === 'Escape') setDetail((d) => !d)
       else if (e.key === 'Tab') toggleSpeed()
       else if (e.code === 'Space' && game.current.phase === 'fighting') unleash()
       else return
@@ -65,8 +68,10 @@ export default function BattleScreen() {
   }, [])
 
   const g = game.current
+  const panel = detail && <DetailPanel items={g.items} traits={g.traits} onClose={() => setDetail(false)} />
   if (g.phase === 'ready' && !g.offer) {
     return (
+      <>
       <ShopScreen
         wave={g.wave}
         waves={WAVE_COUNT}
@@ -91,18 +96,18 @@ export default function BattleScreen() {
           expel(g, uid)
           redraw()
         }}
-        onToggleEndless={() => {
-          g.shop.endless = !g.shop.endless
-          redraw()
-        }}
+        locked={detail}
+        onDetail={() => setDetail(true)}
         onStart={start}
       />
+      {panel}
+      </>
     )
   }
   return (
     <main className="app battle">
       <header className="stats">
-        <span>波次 {g.wave}/{WAVE_COUNT}</span>
+        <span>波次 {g.wave}{!endless && `/${WAVE_COUNT}`}</span>
         <span>修為 {g.level} 級 {g.exp}/{expNeeded(g.level)}</span>
         <span>銅錢 {g.coin}</span>
         <button onClick={togglePause} disabled={g.phase !== 'fighting'}>{paused ? '續戰' : '暫停'}</button>
@@ -178,9 +183,12 @@ export default function BattleScreen() {
         {(g.phase === 'won' || g.phase === 'lost') && (
           <div className="overlay">
             <h2>{g.phase === 'won' ? '守城功成' : '城破'}</h2>
+            {endless && <p>撐過 {g.wave - 1} 波</p>}
             <button className="primary" onClick={restart}>再戰一局</button>
+            <button onClick={onExit}>回主畫面</button>
           </div>
         )}
+        <button className="detail-open" onClick={() => setDetail(true)}>詳情</button>
         {paused && g.phase === 'fighting' && (
           <div className="overlay">
             <button className="primary" onClick={togglePause}>續戰</button>
@@ -191,7 +199,7 @@ export default function BattleScreen() {
           className="ultimate"
           aria-label={`絕招 ${Math.floor((g.rage / RAGE_MAX) * 100)}%`}
           style={{ '--charge': `${(g.rage / RAGE_MAX) * 100}%` } as CSSProperties}
-          disabled={paused || !canUltimate(g)}
+          disabled={paused || detail || !canUltimate(g)}
           onClick={unleash}
         >絕</button>
         {g.offer && (
@@ -216,16 +224,19 @@ export default function BattleScreen() {
       </div>
 
       <ul className="weapons">
-        {g.weapons.map((w, i) => (
-          <li key={w.id}>
-            <ItemIcon kind={g.items.find((i) => String(i.uid) === w.id)!.kind} />
-            {w.name}
-            <div className="reload">
-              <div style={{ width: `${Math.max(0, 1 - g.reloads[i] / reloadTime(g, w)) * 100}%` }} />
-            </div>
-          </li>
-        ))}
+        {g.weapons.map((w, i) => {
+          const item = g.items.find((i) => String(i.uid) === w.id)!
+          return (
+            <li key={w.id} className={`tier${item.tier}`} aria-label={w.name} title={`${w.name}（${ITEMS[item.kind].tag}）`}>
+              <ItemIcon kind={item.kind} />
+              <div className="reload">
+                <div style={{ width: `${Math.max(0, 1 - g.reloads[i] / reloadTime(g, w)) * 100}%` }} />
+              </div>
+            </li>
+          )
+        })}
       </ul>
+      {panel}
     </main>
   )
 }

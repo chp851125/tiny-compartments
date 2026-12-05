@@ -125,7 +125,7 @@ const ORIGIN = { x: FIELD.width / 2, y: FIELD.wallY + 60 }
 const SHOT_SPEED = 520
 const ATTACK_INTERVAL = 1.2
 
-export function newGame(bossSet = 0): Game {
+export function newGame(bossSet = 0, endless = false): Game {
   // 開局藥匣內附一件袖箭匣
   const starter: Item = { uid: 1, kind: 'sleeve', tier: 0, rot: 0, pos: { x: 3, y: 2 } }
   const game: Game = {
@@ -144,7 +144,7 @@ export function newGame(bossSet = 0): Game {
     queue: [],
     spawnIn: 0,
     items: [starter],
-    shop: newShop(),
+    shop: newShop(endless),
     open: initialOpen(),
     unlocks: 0,
     cityDebt: 0,
@@ -193,7 +193,8 @@ export function startWave(g: Game) {
   g.auxCity = auxCity
 }
 
-const hpScale = (wave: number) => 1 + (wave - 1) * 0.12
+// 超過第 10 波（無限模式）後血量另外逐波遞增
+const hpScale = (wave: number) => (1 + (wave - 1) * 0.12) * 1.12 ** Math.max(0, wave - WAVE_COUNT)
 
 function addEnemy(g: Game, kind: EnemyKind, x: number, y: number) {
   const def = ENEMIES[kind]
@@ -606,7 +607,7 @@ export function step(g: Game, dt: number) {
     g.swords = []
     g.swing = 0
     g.shake = 0
-    if (g.wave >= WAVE_COUNT) g.phase = 'won'
+    if (g.wave >= WAVE_COUNT && !g.shop.endless) g.phase = 'won'
     else {
       g.unlocks += unlocksAfter(g.wave)
       g.wave++
