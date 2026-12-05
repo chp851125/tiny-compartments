@@ -36,7 +36,7 @@ export type WeaponDef = {
   crit?: boolean
 }
 
-export type EnemyKind = 'zombie' | 'hopper' | 'wisp' | 'priest' | 'ox' | 'oxGeneral' | 'zombieKing' | 'wispMother' | 'oxKing'
+export type EnemyKind = 'zombie' | 'hopper' | 'wisp' | 'priest' | 'phantom' | 'banshee' | 'ox' | 'oxGeneral' | 'zombieKing' | 'wispMother' | 'oxKing'
 
 export type EnemyDef = {
   hp: number
@@ -50,7 +50,10 @@ export type EnemyDef = {
   summon?: { every: number; kind: EnemyKind; count: number }
   quake?: { every: number; stun: number }
   split?: { kind: EnemyKind; count: number }
-  caster?: { distance: number; every: number; casts: number }
+  // daze：施法不傷城防，改使兵器裝填遲緩
+  caster?: { distance: number; every: number; casts: number; daze?: number }
+  // 週期虛化，期間無法被擊中
+  fade?: { every: number; time: number }
   enrage?: number
   explode?: boolean
 }
@@ -61,6 +64,8 @@ export const ENEMIES: Record<EnemyKind, EnemyDef> = {
   wisp: { hp: 12, speed: 42, damage: 36, radius: 16, exp: 2, coin: 2, explode: true },
   // 施符次數用完才逼近城牆，避免短射程兵器永遠打不到
   priest: { hp: 26, speed: 24, damage: 25, radius: 20, exp: 5, coin: 4, caster: { distance: 240, every: 3, casts: 5 } },
+  phantom: { hp: 22, speed: 28, damage: 28, radius: 20, exp: 4, coin: 3, fade: { every: 3.5, time: 1.5 } },
+  banshee: { hp: 30, speed: 24, damage: 30, radius: 20, exp: 6, coin: 5, caster: { distance: 230, every: 4, casts: 3, daze: 3 } },
   ox: { hp: 60, speed: 18, damage: 45, radius: 28, exp: 8, coin: 6 },
   oxGeneral: { hp: 260, speed: 16, damage: 70, radius: 36, exp: 30, coin: 30, boss: '牛魔將', dash: { every: 5, time: 1.2, factor: 4 } },
   wispMother: { hp: 230, speed: 18, damage: 60, radius: 34, exp: 30, coin: 30, boss: '鬼火母', split: { kind: 'wisp', count: 5 } },
@@ -83,8 +88,10 @@ export function waveQueue(wave: number, bossSet: number, endless = false): Enemy
   const queue = Array.from({ length }, (_, i): EnemyKind => {
     if (chapter >= 6 && i % 5 === 3) return 'ox'
     if (chapter >= 3 && i % 11 === 8) return 'priest'
+    if (wave >= 8 && i % 13 === 11) return 'banshee'
     if (wave >= 3 && i % 7 === 6) return 'ox'
     if (wave >= 4 && i % 9 === 4) return 'priest'
+    if (wave >= 6 && i % 8 === 5) return 'phantom'
     if (wave >= 2 && i % 3 === 2) return 'wisp'
     if (wave >= 3 && i % 4 === 1) return 'hopper'
     return 'zombie'

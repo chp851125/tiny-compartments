@@ -163,6 +163,28 @@ export function EnemyArt({ kind }: { kind: EnemyKind }) {
         <path d="M23 -15V-4" stroke={RED} strokeWidth={1.3} />
       </g>
     )
+  if (kind === 'phantom')
+    return (
+      <g>
+        <path d="M0 -29Q13 -28 13 -13Q14 -2 23 6Q15 7 12 4Q16 17 13 28Q8 20 4 27Q0 19 -5 29Q-8 20 -14 25Q-11 14 -12 4Q-15 7 -23 6Q-14 -2 -13 -13Q-13 -28 0 -29Z" fill="#cfd8d6" {...stroke} />
+        <path d="M-6 -17q2 4 4 0M2 -17q2 4 4 0" fill={INK} {...stroke} strokeWidth={1.2} />
+        <ellipse cy={-8} rx={2.5} ry={3.5} fill={INK} />
+        <path d="M-7 2Q-4 12 -8 18M6 3Q4 11 7 17" fill="none" stroke="#6f97a0" strokeWidth={1.4} strokeLinecap="round" />
+      </g>
+    )
+  if (kind === 'banshee')
+    return (
+      <g>
+        <Shadow />
+        <path d="M-8 -7Q-14 6 -20 25Q-12 21 -8 27Q-3 21 1 28Q6 21 10 27Q14 21 20 24Q14 6 8 -7Z" fill="#e8e4da" {...stroke} />
+        <path d="M-7 -4L-23 9L-19 15L-8 6M7 -4L23 9L19 15L8 6" fill="#e8e4da" {...stroke} />
+        <path d="M-8 3H8M-2 4L-5 20" fill="none" stroke={RED} strokeWidth={2.2} strokeLinecap="round" />
+        <ellipse cy={-15} rx={7} ry={9} fill="#d9dcd2" {...stroke} />
+        <path d="M0 -29Q-13 -28 -12 -12Q-12 2 -18 12Q-7 8 -7 -4Q-8 -17 -1 -23Q8 -17 7 -4Q7 8 18 12Q12 2 12 -12Q13 -28 0 -29Z" fill={INK} />
+        <path d="M-4 -17L-2 -16M4 -17L2 -16" {...stroke} />
+        <ellipse cy={-10} rx={2.2} ry={3.2} fill={RED} />
+      </g>
+    )
   if (kind === 'wisp')
     return (
       <g>

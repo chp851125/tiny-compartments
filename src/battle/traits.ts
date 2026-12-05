@@ -6,6 +6,8 @@ import type { Game } from './sim'
 export const ROMAN = ['I', 'II', 'III']
 export const TRAIT_REROLLS = 3
 export const CRIT_MULTIPLIER = 1.5
+// 尋常模式修為上限；滿級後經驗化為銅錢
+export const LEVEL_CAP = 40
 const TIER_ODDS = [0.65, 0.27, 0.08]
 // 每個選項抽到專屬特性的機率
 const SPECIAL_ODDS = 0.08
@@ -80,8 +82,14 @@ function roll(g: Game): Trait[] {
   })
 }
 
+export const maxed = (g: Game) => !g.shop.endless && g.level >= LEVEL_CAP
+
 export function levelUp(g: Game) {
-  if (g.offer || g.phase === 'won' || g.phase === 'lost' || g.exp < expNeeded(g.level)) return
+  if (maxed(g)) {
+    g.coin += g.exp
+    g.exp = 0
+  }
+  if (g.offer || g.phase === 'won' || g.phase === 'lost' || maxed(g) || g.exp < expNeeded(g.level)) return
   g.exp -= expNeeded(g.level)
   g.level++
   g.offer = roll(g)

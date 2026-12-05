@@ -9,7 +9,7 @@ import { BOSS_SETS, FIELD, WAVE_COUNT } from './data'
 import { DamageNumber, Defender, Dissolve, EnemySprite } from './fx'
 import { BEAM_LIFE, HEX_LIFE, RAGE_MAX, SWORD_LIFE, canUltimate, newGame, startWave, step, ultimate } from './sim'
 import TraitPicker from './TraitPicker'
-import { expNeeded, pickTrait, reloadTime, rerollTraits } from './traits'
+import { expNeeded, maxed, pickTrait, reloadTime, rerollTraits } from './traits'
 import './battle.css'
 
 export default function BattleScreen({ endless, onExit }: { endless: boolean; onExit: () => void }) {
@@ -108,7 +108,7 @@ export default function BattleScreen({ endless, onExit }: { endless: boolean; on
     <main className="app battle">
       <header className="stats">
         <span>波次 {g.wave}{!endless && `/${WAVE_COUNT}`}</span>
-        <span>修為 {g.level} 級 {g.exp}/{expNeeded(g.level)}</span>
+        <span>修為 {g.level} 級 {maxed(g) ? '圓滿' : `${g.exp}/${expNeeded(g.level)}`}</span>
         <span>銅錢 {g.coin}</span>
         <button onClick={togglePause} disabled={g.phase !== 'fighting'}>{paused ? '續戰' : '暫停'}</button>
         <button onClick={toggleSpeed}>{speed} 倍</button>
@@ -194,7 +194,7 @@ export default function BattleScreen({ endless, onExit }: { endless: boolean; on
             <button className="primary" onClick={togglePause}>續戰</button>
           </div>
         )}
-        {g.stun > 0 && <p className="stun">震地！兵器停頓</p>}
+        {g.stun > 0 ? <p className="stun">震地！兵器停頓</p> : g.daze > 0 && <p className="stun">尖嘯！裝填遲緩</p>}
         <button
           className="ultimate"
           aria-label={`絕招 ${Math.floor((g.rage / RAGE_MAX) * 100)}%`}
