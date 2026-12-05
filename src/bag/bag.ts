@@ -7,9 +7,9 @@ const TIER_ATTACK = [1, 1.6, 2.4, 3.5]
 type ItemDef = Omit<WeaponDef, 'id'> & { shape: string }
 
 export const ITEMS = {
-  sleeve: { name: '袖箭匣', shape: '##/#.', attack: 22, reload: 3.5, range: '中' },
-  crossbow: { name: '連弩', shape: '###/.#.', attack: 18, reload: 5, range: '中' },
-  cannon: { name: '轟天炮', shape: '###/##.', attack: 18, reload: 5, range: '近', blast: 60 },
+  sleeve: { name: '袖箭匣', tag: '普通', shape: '##/#.', attack: 22, reload: 3.5, range: '中' },
+  crossbow: { name: '連弩', tag: '普通', shape: '###/.#.', attack: 18, reload: 5, range: '中' },
+  cannon: { name: '轟天炮', tag: '範圍', shape: '###/##.', attack: 18, reload: 5, range: '近', blast: 60 },
 } satisfies Record<string, ItemDef>
 
 export type ItemKind = keyof typeof ITEMS

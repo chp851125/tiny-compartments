@@ -5,9 +5,12 @@ export const RANGE = { 遠: 440, 中: 290, 近: 180 }
 export const CITY_HP = 1000
 export const WAVE_COUNT = 10
 
+export type Tag = '普通' | '範圍' | '穿透' | '召喚'
+
 export type WeaponDef = {
   id: string
   name: string
+  tag: Tag
   attack: number
   reload: number
   range: keyof typeof RANGE
