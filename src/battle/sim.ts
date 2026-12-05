@@ -5,6 +5,7 @@ import type { EnemyKind, WeaponDef } from './data'
 import { TRAIT_REROLLS, boosted, coinBonus, critChance, critMultiplier, leavesFire, levelUp, reach, reloadTime, shotCount } from './traits'
 import type { Trait } from './traits'
 import { shiftCity } from './city'
+import { sfx } from '../audio'
 
 export type Enemy = {
   id: number
@@ -185,6 +186,7 @@ export function newGame(bossSet = 0, endless = false): Game {
 export function startWave(g: Game) {
   if (g.phase !== 'ready' || g.unlocks > 0) return
   g.phase = 'fighting'
+  sfx('drum')
   g.queue = waveQueue(g.wave, g.bossSet, g.shop.endless)
   g.stun = 0
   g.daze = 0
@@ -245,6 +247,7 @@ function spawn(g: Game) {
 function hurtCity(g: Game, amount: number) {
   g.cityHp = Math.max(0, g.cityHp - amount)
   g.shake = SHAKE_TIME
+  sfx('hurt')
 }
 
 function act(g: Game, e: Enemy, dt: number) {
@@ -342,6 +345,7 @@ export const canUltimate = (g: Game) =>
 export function ultimate(g: Game) {
   if (!canUltimate(g)) return
   g.rage = 0
+  sfx('ult')
   for (const e of g.enemies) {
     if (e.y < 0 || e.hp <= 0 || e.faded > 0) continue
     g.swords.push({ id: g.nextId++, x: e.x, y: e.y, age: 0 })
@@ -367,6 +371,7 @@ function damage(g: Game, e: Enemy, amount: number, charge = true, crit = false) 
   if (g.pops.length > POP_MAX) g.pops.shift()
   e.hit = 0.12
   if (e.hp <= 0) {
+    sfx('kill')
     g.expPart += ENEMIES[e.kind].exp * (1 + auxTotal(g.items, 'exp'))
     const gained = Math.floor(g.expPart + 1e-6)
     g.exp += gained
@@ -405,6 +410,7 @@ function strike(g: Game, e: Enemy, w: WeaponDef, amount = w.attack) {
 }
 
 function explode(g: Game, w: WeaponDef, x: number, y: number, radius: number, amount: number) {
+  sfx('boom')
   g.blasts.push({ id: g.nextId++, x, y, radius, age: 0 })
   for (const e of g.enemies) {
     if (e.y >= 0 && Math.hypot(e.x - x, e.y - y) <= radius + ENEMIES[e.kind].radius) strike(g, e, w, amount)
@@ -448,6 +454,7 @@ function attack(g: Game, slot: number, weapon: WeaponDef, target: Enemy, offset:
     return { ...boost, crit, attack: boost.attack * (boost.hit ?? 1) * (crit ? critMultiplier(g) : 1) }
   }
   g.swing = SWING_TIME
+  sfx(boost.mode === 'beam' ? 'zap' : boost.mode === 'flame' ? 'flame' : boost.mode || boost.blast ? 'whoosh' : 'arrow')
 
   if (boost.mode === 'beam') return beam(g, rolled(), target, offset)
   if (boost.mode === 'flame') {
@@ -621,6 +628,7 @@ export function step(g: Game, dt: number) {
 
   if (g.cityHp <= 0) {
     g.phase = 'lost'
+    sfx('lose')
   } else if (!g.queue.length && !g.enemies.length) {
     g.hexes = []
     if (g.corpses.length || g.pops.length || g.swords.length) return levelUp(g)
@@ -633,8 +641,11 @@ export function step(g: Game, dt: number) {
     g.swords = []
     g.swing = 0
     g.shake = 0
-    if (g.wave >= WAVE_COUNT && !g.shop.endless) g.phase = 'won'
-    else {
+    if (g.wave >= WAVE_COUNT && !g.shop.endless) {
+      g.phase = 'won'
+      sfx('win')
+    } else {
+      sfx('clear')
       g.unlocks += unlocksAfter(g.wave, g.open.size + g.unlocks)
       g.wave++
       g.phase = 'ready'

@@ -192,7 +192,6 @@
   justify-content: flex-start;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: none;
 }
 
 .shop > .stats,
@@ -254,7 +253,7 @@
   margin: 0 8px 6px;
   padding: 4px 8px;
   overflow-y: auto;
-  scrollbar-width: none;
+  cursor: grab;
   background: #e2dac8;
   border: 2px solid #23211e;
   border-radius: 3px;
@@ -271,4 +270,37 @@
 .item.target i {
   border-color: #9c3b2e;
   cursor: crosshair;
+}
+
+.item.partner {
+  z-index: 2;
+  animation: beckon 0.9s ease-in-out infinite alternate;
+}
+
+.item.partner i {
+  border-color: #fff3a0;
+}
+
+.item.partner::after {
+  content: '合';
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 20px;
+  height: 20px;
+  font: 700 13px/20px sans-serif;
+  text-align: center;
+  color: #fbe8a6;
+  background: #9b3025;
+  border: 2px solid #fbe8a6;
+  border-radius: 50%;
+}
+
+.item.dimmed {
+  opacity: 0.45;
+}
+
+@keyframes beckon {
+  from { filter: drop-shadow(0 0 2px #ffb300) drop-shadow(0 0 2px #ffb300); }
+  to { filter: drop-shadow(0 0 5px #ff7a00) drop-shadow(0 0 9px #ffd000) brightness(1.15); scale: 1.06; }
 }

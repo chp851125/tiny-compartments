@@ -1,5 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
+import { setMood } from '../audio'
+import SoundToggle from '../SoundToggle'
 import { ITEMS, expel, reroll, unlock } from '../bag/bag'
 import ItemIcon from '../bag/ItemIcon'
 import ShopScreen from '../bag/ShopScreen'
@@ -35,6 +37,12 @@ export default function BattleScreen({ endless, onExit }: { endless: boolean; on
     })
     return () => cancelAnimationFrame(frame)
   }, [])
+
+  const fighting = game.current.phase === 'fighting'
+  useEffect(() => {
+    setMood(fighting ? 'battle' : 'calm')
+    return () => setMood('calm')
+  }, [fighting])
 
   const start = () => {
     startWave(game.current)
@@ -189,6 +197,7 @@ export default function BattleScreen({ endless, onExit }: { endless: boolean; on
           </div>
         )}
         <button className="detail-open" onClick={() => setDetail(true)}>詳情</button>
+        <SoundToggle />
         {paused && g.phase === 'fighting' && (
           <div className="overlay">
             <button className="primary" onClick={togglePause}>續戰</button>
@@ -223,7 +232,7 @@ export default function BattleScreen({ endless, onExit }: { endless: boolean; on
         <span>城防 {g.cityHp}/{g.cityMax}</span>
       </div>
 
-      <ul className="weapons">
+      <ul className={`weapons ${g.weapons.length > 12 ? 'many' : ''}`} style={{ '--cols': Math.max(6, Math.ceil(g.weapons.length / 2)) } as CSSProperties}>
         {g.weapons.map((w, i) => {
           const item = g.items.find((i) => String(i.uid) === w.id)!
           return (
