@@ -140,42 +140,42 @@ export default function BattleScreen({ endless, onExit }: { endless: boolean; on
           ))}
           {g.flyers.map((f) =>
             f.weapon.mode === 'blade' ? (
-              <path key={f.id} d="M0 -15L5 -5L15 0L5 5L0 15L-5 5L-15 0L-5 -5Z" fill="#ece6d8" stroke="#23211e" strokeWidth={3} strokeLinejoin="round"
+              <path key={f.id} d="M0 -15L5 -5L15 0L5 5L0 15L-5 5L-15 0L-5 -5Z" fill="url(#g-iron)" stroke="#2a1a12" strokeWidth={2.4} strokeLinejoin="round"
                 transform={`translate(${f.x} ${f.y}) rotate(${f.age * 900})`} />
             ) : (
               <g key={f.id} transform={`translate(${f.x} ${f.y}) rotate(${(Math.atan2(f.vy, f.vx) * 180) / Math.PI})`}>
                 <path d="M-34 0H6" stroke="#23211e" strokeWidth={5} strokeLinecap="round" />
-                <path d="M4 -8L20 0L4 8Z" fill="#9c3b2e" stroke="#23211e" strokeWidth={2} />
+                <path d="M4 -8L20 0L4 8Z" fill="url(#g-iron)" stroke="#23211e" strokeWidth={2} />
               </g>
             ),
           )}
           {g.shots.map((s) =>
             s.delay > 0 ? null : s.weapon.random ? (
-              <path key={s.id} d="M0 -8Q4 -4 16 -10Q12 4 4 6L0 12L-4 6Q-12 4 -16 -10Q-4 -4 0 -8Z" fill="#9c3b2e" stroke="#23211e" strokeWidth={3} strokeLinejoin="round" transform={`translate(${s.x} ${s.y})`} />
+              <path key={s.id} d="M0 -8Q4 -4 16 -10Q12 4 4 6L0 12L-4 6Q-12 4 -16 -10Q-4 -4 0 -8Z" fill="url(#g-lac)" stroke="#23211e" strokeWidth={3} strokeLinejoin="round" transform={`translate(${s.x} ${s.y})`} />
             ) : s.weapon.blast ? (
-              <circle key={s.id} cx={s.x} cy={s.y} r={9} fill="#23211e" stroke="#d9bd7a" strokeWidth={3} />
+              <circle key={s.id} cx={s.x} cy={s.y} r={9} fill="url(#g-ink)" stroke="#d9bd7a" strokeWidth={3} />
             ) : (
               <g key={s.id} transform={`translate(${s.x} ${s.y}) rotate(${(Math.atan2(s.ty - s.y, s.tx - s.x) * 180) / Math.PI})`}>
                 <path d="M-18 0H4" stroke="#23211e" strokeWidth={4} strokeLinecap="round" />
-                <path d="M2 -6L14 0L2 6Z" fill="#d9bd7a" stroke="#23211e" strokeWidth={2} />
+                <path d="M2 -6L14 0L2 6Z" fill="url(#g-gold)" stroke="#23211e" strokeWidth={2} />
               </g>
             ),
           )}
           {g.hexes.map((h) => {
             const t = h.age / HEX_LIFE
             return (
-              <rect key={h.id} x={-6} y={-11} width={12} height={22} fill="#d9bd7a" stroke="#9c3b2e" strokeWidth={3}
+              <rect key={h.id} x={-6} y={-11} width={12} height={22} fill="url(#g-gold)" stroke="#9c3b2e" strokeWidth={3}
                 transform={`translate(${h.x} ${h.y + (FIELD.wallY - h.y) * t}) rotate(${t * 360})`} />
             )
           })}
           {g.swords.map((s) => (
             <g key={s.id} transform={`translate(${s.x} ${s.y - Math.max(0, 1 - (s.age / SWORD_LIFE) * 2) * 140})`} opacity={Math.min(1, 2 - (s.age / SWORD_LIFE) * 2)}>
-              <path d="M-5 -34H5V0L0 10L-5 0Z" fill="#ece6d8" stroke="#23211e" strokeWidth={3} strokeLinejoin="round" />
+              <path d="M-5 -34H5V0L0 10L-5 0Z" fill="url(#g-iron)" stroke="#23211e" strokeWidth={3} strokeLinejoin="round" />
               <path d="M-12 -34H12M0 -34V-46" stroke="#9c3b2e" strokeWidth={5} strokeLinecap="round" />
             </g>
           ))}
           {g.blasts.map((b) => (
-            <circle key={b.id} cx={b.x} cy={b.y} r={b.radius * (0.5 + b.age * 1.4)} fill="#d9bd7a" stroke="#9c3b2e" strokeWidth={5} opacity={1 - b.age / 0.35} />
+            <circle key={b.id} cx={b.x} cy={b.y} r={b.radius * (0.5 + b.age * 1.4)} fill="url(#g-glow)" stroke="#c9a24e" strokeWidth={5} opacity={1 - b.age / 0.35} />
           ))}
           {g.pops.map((p) => <DamageNumber key={p.id} p={p} />)}
         </svg>
