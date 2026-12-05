@@ -68,7 +68,7 @@ export default function BattleScreen({ endless, onExit }: { endless: boolean; on
   }, [])
 
   const g = game.current
-  const panel = detail && <DetailPanel items={g.items} traits={g.traits} onClose={() => setDetail(false)} />
+  const panel = detail && <DetailPanel items={g.items} open={g.open} traits={g.traits} onClose={() => setDetail(false)} />
   if (g.phase === 'ready' && !g.offer) {
     return (
       <>

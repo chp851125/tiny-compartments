@@ -14,16 +14,17 @@ type AuxDef = { name: string; tag: '輔助'; shape: string; aux: Partial<Record<
 const WEAPONS = {
   sleeve: { name: '袖箭匣', tag: '普通', shape: '##/#.', attack: 22, reload: 3.5, range: '中', count: 2, hit: 0.6, rare: { vuln: 4 } },
   crossbow: { name: '連弩', tag: '普通', shape: '###/.#.', attack: 18, reload: 5, range: '中', count: 3, hit: 0.45, rare: { critEvery: 4 } },
-  shotgun: { name: '散子銃', tag: '普通', shape: '###/#..', attack: 14, reload: 4, range: '近', count: 3, hit: 0.7, fan: true, knock: 16, rare: { blast: 30 } },
+  shotgun: { name: '鐵骨扇', tag: '普通', shape: '###/#..', attack: 14, reload: 4, range: '近', count: 3, hit: 0.7, fan: true, knock: 16, rare: { blast: 30 } },
   repeater: { name: '機關匣弩', tag: '普通', shape: '####/.##.', attack: 20, reload: 6, range: '中', count: 5, hit: 0.35, rare: { ramp: 0.02 } },
-  cannon: { name: '轟天炮', tag: '範圍', shape: '###/##.', attack: 18, reload: 5, range: '近', blast: 60, rare: { vuln: 4 }, divine: { cluster: 3 } },
-  flamer: { name: '噴火筒', tag: '範圍', shape: '#/#/##', attack: 6, reload: 6, range: '近', mode: 'flame', blast: 45, rare: { ground: true } },
+  cannon: { name: '霹靂車', tag: '範圍', shape: '###/##.', attack: 18, reload: 5, range: '近', blast: 60, rare: { vuln: 4 }, divine: { cluster: 3 } },
+  drum: { name: '震山鼓', tag: '範圍', shape: '#.#/###', attack: 16, reload: 5, range: '中', blast: 55, knock: 40, rare: { slow: 2 }, divine: { stun: 0.8 } },
+  flamer: { name: '猛火油櫃', tag: '範圍', shape: '#/#/##', attack: 6, reload: 6, range: '近', mode: 'flame', blast: 45, rare: { ground: true } },
   bomb: { name: '震天雷', tag: '範圍', shape: '##/##', attack: 20, reload: 4, range: '中', blast: 55, rare: { slow: 2.5 }, divine: { stun: 1 } },
   skybow: { name: '穿雲弩', tag: '穿透', shape: '###/.#./.#.', attack: 18, reload: 6, range: '遠', mode: 'line', rare: { ricochet: true }, divine: { count: 3 } },
-  longgun: { name: '長桿火銃', tag: '穿透', shape: '#####', attack: 28, reload: 8, range: '遠', mode: 'line', rare: { vuln: 4 }, divine: { burn: 3 } },
-  thunder: { name: '雷光筒', tag: '穿透', shape: '####/#...', attack: 28, reload: 7, range: '遠', mode: 'beam', rare: { knock: 40 }, divine: { stun: 0.8 } },
+  longgun: { name: '破陣長矛', tag: '穿透', shape: '#####', attack: 28, reload: 8, range: '遠', mode: 'line', rare: { vuln: 4 }, divine: { burn: 3 } },
+  thunder: { name: '引雷幡', tag: '穿透', shape: '####/#...', attack: 28, reload: 7, range: '遠', mode: 'beam', rare: { knock: 40 }, divine: { stun: 0.8 } },
   crow: { name: '火鴉箱', tag: '召喚', shape: '###/###', attack: 25, reload: 7, range: '遠', random: true, blast: 45, rare: { cluster: 2 } },
-  puppet: { name: '機關雙銃偶', tag: '召喚', shape: '##./.##', attack: 10, reload: 4, range: '近', count: 4, hit: 0.7, rare: { blast: 30 }, divine: { vuln: 4 } },
+  puppet: { name: '機關雙弩偶', tag: '召喚', shape: '##./.##', attack: 10, reload: 4, range: '近', count: 4, hit: 0.7, rare: { blast: 30 }, divine: { vuln: 4 } },
   blade: { name: '迴旋飛刃', tag: '召喚', shape: '.#./###/.#.', attack: 8, reload: 4, range: '中', mode: 'blade', rare: { slow: 2 } },
 } satisfies Record<string, ItemDef>
 
@@ -85,6 +86,13 @@ export function place(items: Item[], open: Set<number>, item: Item) {
 export const canMerge = (a: Item, b: Item) =>
   a.uid !== b.uid && a.kind === b.kind && a.tier === b.tier && a.tier < TIERS.length - 1
 
+// 落點壓到任一格可合成的物品即合成；游標所指者優先，其次重疊最多者
+export function mergeTarget(items: Item[], item: Item, cells: Cell[], at: Cell) {
+  const overlap = (i: Item) =>
+    occupied(i).reduce((n, o) => n + (o.x === at.x && o.y === at.y ? SIZE * SIZE : cells.some((c) => c.x === o.x && c.y === o.y) ? 1 : 0), 0)
+  return items.filter((i) => i.pos && canMerge(item, i) && overlap(i) > 0).sort((a, b) => overlap(b) - overlap(a))[0]
+}
+
 export const merge = (items: Item[], from: Item, into: Item) =>
   items.filter((i) => i.uid !== from.uid).map((i) => (i.uid === into.uid ? { ...i, tier: i.tier + 1 } : i))
 
@@ -113,14 +121,13 @@ export const equipped = (items: Item[]): WeaponDef[] =>
 export const auxTotal = (items: Item[], stat: AuxStat) =>
   items.reduce((sum, i) => sum + (i.pos && i.kind in AUX ? ((AUX[i.kind as keyof typeof AUX] as AuxDef).aux[stat]?.[i.tier] ?? 0) : 0), 0)
 
-const UNLOCK_WAVES = [2, 4, 6, 8]
+// 第 39 波後行囊全開
+const UNLOCK_WAVES = [2, 4, 6, 8, 12, 15, 19, 23, 27, 31, 35, 39]
 const UNLOCK_POINTS = 6
 
-// 尋常模式第 15、25…85 波後另給啟封點數；不超過行囊剩餘格數
-export const unlocksAfter = (wave: number, endless: boolean, used: number) => {
-  const due = UNLOCK_WAVES.includes(wave) || (!endless && wave % 10 === 5 && wave >= 15 && wave <= 85)
-  return due ? Math.min(UNLOCK_POINTS, SIZE * SIZE - used) : 0
-}
+// 不超過行囊剩餘格數
+export const unlocksAfter = (wave: number, used: number) =>
+  UNLOCK_WAVES.includes(wave) ? Math.min(UNLOCK_POINTS, SIZE * SIZE - used) : 0
 
 // 只能啟封與已啟封格上下左右相鄰的格子
 export function canUnlock(open: Set<number>, x: number, y: number) {
@@ -138,11 +145,10 @@ export function unlock(s: { open: Set<number>; unlocks: number }, x: number, y: 
 }
 
 export const FREE_REROLLS = 3
-export const MAX_REROLLS = 20
 const EXPELS = 5
 const ENDLESS_EXPELS = Object.keys(WEAPONS).length - 1
 
-// endless 為無限模式：波次無限、換一批貨免費且不限次數、可逐出（兵器總數 − 1）種
+// endless 為無限模式：波次無限、換一批貨免費、可逐出（兵器總數 − 1）種
 export type Shop = { rerolls: number; expelled: ItemKind[]; endless: boolean }
 type Store = { items: Item[]; coin: number; shop: Shop; nextId: number }
 
@@ -151,10 +157,9 @@ export const newShop = (endless = false): Shop => ({ rerolls: 0, expelled: [], e
 export const expelsLeft = (shop: Shop) => (shop.endless ? ENDLESS_EXPELS : EXPELS) - shop.expelled.length
 
 export const rerollCost = (shop: Shop) =>
-  shop.endless || shop.rerolls < FREE_REROLLS ? 0 : 10 + (shop.rerolls - FREE_REROLLS) * 5
+  shop.endless || shop.rerolls < FREE_REROLLS ? 0 : 10 * 2 ** (shop.rerolls - FREE_REROLLS)
 
-export const canReroll = (coin: number, shop: Shop) =>
-  shop.endless || (shop.rerolls < MAX_REROLLS && coin >= rerollCost(shop))
+export const canReroll = (coin: number, shop: Shop) => coin >= rerollCost(shop)
 
 // 貨架出高階的機率：良、珍、神
 const SHELF_ODDS = [0.08, 0.015, 0.002]
@@ -164,9 +169,17 @@ function shelfTier() {
   return SHELF_ODDS.findIndex((odds) => (r -= odds) < 0) + 1
 }
 
+const AUX_ODDS = 0.25
+
 export function stock(s: Store) {
   const pool = (Object.keys(ITEMS) as ItemKind[]).filter((k) => !s.shop.expelled.includes(k))
-  const goods = Array.from({ length: 3 }, (): Item => ({ uid: s.nextId++, kind: pool[Math.floor(Math.random() * pool.length)], tier: shelfTier(), rot: 0, pos: null }))
+  const weapons = pool.filter((k) => k in WEAPONS)
+  const aux = pool.filter((k) => k in AUX)
+  const pick = () => {
+    const list = aux.length && (!weapons.length || Math.random() < AUX_ODDS) ? aux : weapons
+    return list[Math.floor(Math.random() * list.length)]
+  }
+  const goods = Array.from({ length: 3 }, (): Item => ({ uid: s.nextId++, kind: pick(), tier: shelfTier(), rot: 0, pos: null }))
   s.items = [...s.items.filter((i) => i.pos), ...goods]
 }
 

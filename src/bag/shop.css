@@ -158,8 +158,36 @@
 .shop .title {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 6px;
   padding-right: 8px;
+}
+
+.shop .title h2 {
+  margin-right: auto;
+}
+
+.expelled {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.expelled li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 13px;
+  border: 1px solid #23211e;
+  border-radius: 3px;
+}
+
+.expelled svg {
+  width: 28px;
+  height: 24px;
 }
 
 .shop .actions {
@@ -194,6 +222,15 @@
 
 .shop .overlay.traits {
   z-index: 5;
+}
+
+.panel .bag {
+  flex: none;
+  width: min(100% - 24px, 36dvh);
+}
+
+.panel .bag .item i {
+  cursor: default;
 }
 
 .item.merged {

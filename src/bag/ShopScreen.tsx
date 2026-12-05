@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
-import { FREE_REROLLS, ITEMS, MAX_REROLLS, SIZE, TIERS, canExpel, canMerge, canReroll, canUnlock, cellKey, expelsLeft, itemAt, merge, occupied, place, rerollCost, rotate, shapeCells } from './bag'
+import { FREE_REROLLS, ITEMS, SIZE, canExpel, canMerge, canReroll, canUnlock, cellKey, expelsLeft, merge, mergeTarget, occupied, place, rerollCost, rotate, shapeCells } from './bag'
 import type { Cell, Item, Shop } from './bag'
 import ItemIcon from './ItemIcon'
 import ItemInfo from './ItemInfo'
+import Shape from './Shape'
 import './shop.css'
+
+const MERGE_REACH = 24
 
 type Drag = { uid: number; rot: number; grab: Cell; startX: number; startY: number; x: number; y: number; moved: boolean }
 
@@ -25,33 +28,6 @@ type Props = {
   onStart: () => void
 }
 
-function Shape({ item, style, className = '', ...rest }: { item: Item; style?: CSSProperties; className?: string; [key: string]: unknown }) {
-  const cells = shapeCells(item.kind, item.rot)
-  const w = Math.max(...cells.map((c) => c.x)) + 1
-  const h = Math.max(...cells.map((c) => c.y)) + 1
-  const has = (x: number, y: number) => cells.some((c) => c.x === x && c.y === y)
-  return (
-    <div className={`item tier${item.tier} ${w === 1 ? 'narrow' : ''} ${className}`} style={{ '--w': w, '--h': h, '--rot': item.rot, ...style } as CSSProperties}>
-      {cells.map((c) => (
-        <i
-          key={`${c.x},${c.y}`}
-          {...rest}
-          data-uid={item.uid}
-          data-dx={c.x}
-          data-dy={c.y}
-          className={[!has(c.x, c.y - 1) && 't', !has(c.x + 1, c.y) && 'r', !has(c.x, c.y + 1) && 'b', !has(c.x - 1, c.y) && 'l'].filter(Boolean).join(' ')}
-          style={{ '--x': c.x, '--y': c.y } as CSSProperties}
-        />
-      ))}
-      <ItemIcon kind={item.kind} />
-      <span>
-        {ITEMS[item.kind].name}
-        <small>{TIERS[item.tier]}</small>
-      </span>
-    </div>
-  )
-}
-
 export default function ShopScreen({ wave, waves, coin, shop, items, open, unlocks, onUnlock, onChange, onReroll, onExpel, locked, onDetail, onStart }: Props) {
   const grid = useRef<HTMLDivElement>(null)
   const shelf = useRef<HTMLDivElement>(null)
@@ -62,6 +38,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
   const [unsealed, setUnsealed] = useState<number | null>(null)
   const [restock, setRestock] = useState(0)
   const [expelling, setExpelling] = useState(false)
+  const [listing, setListing] = useState(false)
   const dragRef = useRef(drag)
   const latest = useRef({ items, selected })
   latest.current = { items, selected }
@@ -81,15 +58,20 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
     if (inside(g)) {
       const x = Math.floor(((d.x - g.left) / g.width) * SIZE)
       const y = Math.floor(((d.y - g.top) / g.height) * SIZE)
-      const target = itemAt(list, x, y)
-      if (target && canMerge(item, target)) return { items: merge(list, item, target), cells: occupied(target), ok: true, uid: target.uid, merged: true }
       const moved: Item = { ...item, rot: d.rot, pos: { x: x - d.grab.x, y: y - d.grab.y } }
+      const target = mergeTarget(list, item, occupied(moved), { x, y })
+      if (target) return { items: merge(list, item, target), cells: occupied(target), ok: true, uid: target.uid, merged: true }
       const placed = place(list, open, moved)
       return { items: placed?.items ?? null, cells: occupied(moved), ok: !!placed, uid: d.uid, displaced: placed?.displaced }
     }
     if (inside(s)) {
-      const under = document.elementsFromPoint(d.x, d.y).map((el) => Number((el as HTMLElement).dataset.uid))
-      const target = list.find((i) => !i.pos && under.includes(i.uid) && canMerge(item, i))
+      // 游標離可合成的貨架物品夠近即合成
+      const near = (uid: number) =>
+        [...shelf.current!.querySelectorAll(`i[data-uid="${uid}"]`)].some((el) => {
+          const r = el.getBoundingClientRect()
+          return Math.hypot(Math.max(r.left - d.x, 0, d.x - r.right), Math.max(r.top - d.y, 0, d.y - r.bottom)) <= MERGE_REACH
+        })
+      const target = list.find((i) => !i.pos && canMerge(item, i) && near(i.uid))
       if (target) return { items: merge(list, item, target), cells: [], ok: true, uid: target.uid, merged: true }
       const moved: Item = { ...item, rot: d.rot, pos: null }
       return { items: list.map((i) => (i.uid === d.uid ? moved : i)), cells: [], ok: true, uid: d.uid }
@@ -112,6 +94,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
     pointer.current = e.pointerType
     if (e.button !== 0 || dragRef.current) return
     setMerged(null)
+    setListing(false)
     const { uid, dx, dy } = e.currentTarget.dataset
     const item = items.find((i) => i.uid === Number(uid))!
     if (expelling) {
@@ -188,10 +171,8 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
   const rerollNote = shop.endless
     ? '不限次數'
     : shop.rerolls < FREE_REROLLS
-      ? `免費 ${FREE_REROLLS - shop.rerolls}・餘 ${MAX_REROLLS - shop.rerolls}`
-      : shop.rerolls < MAX_REROLLS
-        ? `銅錢 ${rerollCost(shop)}・餘 ${MAX_REROLLS - shop.rerolls}`
-        : '已用完'
+      ? `免費 ${FREE_REROLLS - shop.rerolls}`
+      : `銅錢 ${rerollCost(shop)}`
 
   return (
     <main className="app battle shop">
@@ -228,6 +209,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
 
       <div className="title">
         <h2>今日貨架</h2>
+        <button className={listing ? 'on' : ''} onClick={() => setListing(!listing)}>已逐出 {shop.expelled.length}</button>
         <button onClick={onDetail}>查看詳情</button>
       </div>
       <div key={restock} className="shelf" ref={shelf}>
@@ -237,7 +219,13 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
       </div>
 
       <div className="detail">
-        {expelling ? <p>點選要逐出的物品，本局不再出現</p> : picked ? <ItemInfo kind={picked.kind} tier={picked.tier} /> : <p>點選兵器查看說明</p>}
+        {listing ? (
+          shop.expelled.length ? (
+            <ul className="expelled">
+              {shop.expelled.map((k) => <li key={k}><ItemIcon kind={k} />{ITEMS[k].name}</li>)}
+            </ul>
+          ) : <p>尚未逐出任何物品</p>
+        ) : expelling ? <p>點選要逐出的物品，本局不再出現</p> : picked ? <ItemInfo kind={picked.kind} tier={picked.tier} /> : <p>點選兵器查看說明</p>}
       </div>
 
       <div className="actions">
@@ -245,6 +233,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
           className={expelling ? 'on' : ''}
           onClick={() => {
             setSelected(null)
+            setListing(false)
             setExpelling(!expelling)
           }}
           disabled={expelsLeft(shop) <= 0}

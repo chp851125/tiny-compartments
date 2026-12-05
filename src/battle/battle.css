@@ -303,6 +303,15 @@
   border-radius: 3px;
 }
 
+.panel li.total {
+  flex-wrap: wrap;
+  background: #d9bd7a;
+}
+
+.panel li.total b {
+  width: 100%;
+}
+
 .info h3,
 .info p {
   margin: 0;

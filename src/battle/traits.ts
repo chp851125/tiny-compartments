@@ -1,10 +1,10 @@
-import { ITEMS, auxTotal } from '../bag/bag'
+import { ITEMS, auxTotal, equipped } from '../bag/bag'
 import { CITY_HP } from './data'
 import type { Tag, WeaponDef } from './data'
 import type { Game } from './sim'
 
 export const ROMAN = ['I', 'II', 'III']
-export const TRAIT_REROLLS = 3
+export const TRAIT_REROLLS = 5
 export const CRIT_MULTIPLIER = 1.5
 // 尋常模式修為上限；滿級後經驗化為銅錢
 export const LEVEL_CAP = 40
@@ -21,6 +21,8 @@ export const GENERAL = {
   crit: { name: '鷹眼', values: [5, 8, 12], text: (v) => `暴擊率 +${v}%` },
   city: { name: '固城', values: [8, 12, 18], text: (v) => `城防上限與回復 +${v}%` },
   coin: { name: '聚寶', values: [10, 15, 25], text: (v) => `銅錢 +${v}%` },
+  range: { name: '遠目', values: [8, 12, 18], text: (v) => `射程 +${v}%` },
+  knock: { name: '沉勁', values: [15, 25, 40], text: (v) => `擊退距離 +${v}%` },
 } satisfies Record<string, General>
 
 export const SPECIAL = {
@@ -44,7 +46,7 @@ export const expNeeded = (level: number) => 15 + level * 8
 
 const has = (g: Game, id: SpecialId) => g.traits.some((t) => t.id === id)
 
-const values = (g: Game, id: GeneralId) =>
+const values = (g: Pick<Game, 'traits'>, id: GeneralId) =>
   g.traits.flatMap((t) => (isGeneral(t) && t.id === id ? [GENERAL[id].values[t.tier] / 100] : []))
 
 const total = (g: Game, id: GeneralId) => values(g, id).reduce((a, b) => a + b, 0)
@@ -54,6 +56,7 @@ const hasFor = (g: Game, w: WeaponDef, ids: Partial<Record<Tag, SpecialId>>) => 
   return !!id && has(g, id)
 }
 
+export const reach = (g: Game) => 1 + total(g, 'range')
 export const coinBonus = (g: Game) => total(g, 'coin') + auxTotal(g.items, 'coin')
 export const critChance = (g: Game) => total(g, 'crit') + auxTotal(g.items, 'crit')
 export const critMultiplier = (g: Game) => CRIT_MULTIPLIER + auxTotal(g.items, 'critDamage')
@@ -65,12 +68,21 @@ export const leavesFire = (g: Game, w: WeaponDef) => w.tag === '範圍' && has(g
 export function boosted(g: Game, w: WeaponDef): WeaponDef {
   const special = hasFor(g, w, { 普通: 'pierce', 穿透: 'lance' }) ? 0.3 : 0
   const bonus = 1 + total(g, 'damage') + auxTotal(g.items, 'damage') + special
-  return { ...w, attack: w.attack * bonus, blast: w.blast && w.blast * (has(g, 'wide') ? 1.35 : 1) }
+  return {
+    ...w,
+    attack: w.attack * bonus,
+    blast: w.blast && w.blast * (has(g, 'wide') ? 1.35 : 1),
+    knock: w.knock && w.knock * (1 + total(g, 'knock')),
+    reach: reach(g),
+  }
 }
 
 function roll(g: Game): Trait[] {
   const tags = new Set(g.items.filter((i) => i.pos).map((i) => ITEMS[i.kind].tag))
-  const generals = Object.keys(GENERAL) as GeneralId[]
+  const weapons = equipped(g.items)
+  // 射程與擊退特性只在有用得上的兵器時出現
+  const useless: Partial<Record<GeneralId, boolean>> = { range: weapons.every((w) => w.range === '遠'), knock: !weapons.some((w) => w.knock) }
+  const generals = (Object.keys(GENERAL) as GeneralId[]).filter((id) => !useless[id])
   const specials = (Object.keys(SPECIAL) as SpecialId[]).filter((id) => tags.has(SPECIAL[id].tag as Tag) && !has(g, id))
   const draw = <T,>(pool: T[]) => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]
   return Array.from({ length: 3 }, (): Trait => {
@@ -79,6 +91,16 @@ function roll(g: Game): Trait[] {
     let r = Math.random()
     const tier = TIER_ODDS.findIndex((odds) => (r -= odds) < 0)
     return { id, tier: Math.max(0, tier) }
+  })
+}
+
+// 已選特性加總；裝填時間為連乘
+export function traitTotals(g: Pick<Game, 'traits'>) {
+  return (Object.keys(GENERAL) as GeneralId[]).flatMap((id) => {
+    const list = values(g, id)
+    if (!list.length) return []
+    const sum = id === 'reload' ? 1 - list.reduce((r, v) => r * (1 - v), 1) : list.reduce((a, b) => a + b, 0)
+    return [GENERAL[id].text(Math.round(sum * 100))]
   })
 }
 
