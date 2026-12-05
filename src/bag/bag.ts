@@ -121,13 +121,12 @@ export const equipped = (items: Item[]): WeaponDef[] =>
 export const auxTotal = (items: Item[], stat: AuxStat) =>
   items.reduce((sum, i) => sum + (i.pos && i.kind in AUX ? ((AUX[i.kind as keyof typeof AUX] as AuxDef).aux[stat]?.[i.tier] ?? 0) : 0), 0)
 
-// 第 39 波後行囊全開
-const UNLOCK_WAVES = [2, 4, 6, 8, 12, 15, 19, 23, 27, 31, 35, 39]
-const UNLOCK_POINTS = 6
+// 每 2 波啟封一次，第 40 波後行囊全開
+const UNLOCK_LAST = 40
 
-// 不超過行囊剩餘格數
+// 前段每次 3 格、第 24 波起 4 格；不超過行囊剩餘格數
 export const unlocksAfter = (wave: number, used: number) =>
-  UNLOCK_WAVES.includes(wave) ? Math.min(UNLOCK_POINTS, SIZE * SIZE - used) : 0
+  wave % 2 === 0 && wave <= UNLOCK_LAST ? Math.min(wave < 24 ? 3 : 4, SIZE * SIZE - used) : 0
 
 // 只能啟封與已啟封格上下左右相鄰的格子
 export function canUnlock(open: Set<number>, x: number, y: number) {
@@ -150,23 +149,25 @@ const ENDLESS_EXPELS = Object.keys(WEAPONS).length - 1
 
 // endless 為無限模式：波次無限、換一批貨免費、可逐出（兵器總數 − 1）種
 export type Shop = { rerolls: number; expelled: ItemKind[]; endless: boolean }
-type Store = { items: Item[]; coin: number; shop: Shop; nextId: number }
+type Store = { items: Item[]; coin: number; shop: Shop; nextId: number; wave: number }
 
 export const newShop = (endless = false): Shop => ({ rerolls: 0, expelled: [], endless })
 
 export const expelsLeft = (shop: Shop) => (shop.endless ? ENDLESS_EXPELS : EXPELS) - shop.expelled.length
 
 export const rerollCost = (shop: Shop) =>
-  shop.endless || shop.rerolls < FREE_REROLLS ? 0 : 10 * 2 ** (shop.rerolls - FREE_REROLLS)
+  shop.endless || shop.rerolls < FREE_REROLLS ? 0 : 10 * (shop.rerolls - FREE_REROLLS + 1)
 
 export const canReroll = (coin: number, shop: Shop) => coin >= rerollCost(shop)
 
 // 貨架出高階的機率：良、珍、神
 const SHELF_ODDS = [0.08, 0.015, 0.002]
+// 各高階最早出現的波次：良、珍、神
+const SHELF_WAVES = [1, 21, 41]
 
-function shelfTier() {
+function shelfTier(wave: number) {
   let r = Math.random()
-  return SHELF_ODDS.findIndex((odds) => (r -= odds) < 0) + 1
+  return SHELF_ODDS.findIndex((odds, i) => wave >= SHELF_WAVES[i] && (r -= odds) < 0) + 1
 }
 
 const AUX_ODDS = 0.25
@@ -179,7 +180,7 @@ export function stock(s: Store) {
     const list = aux.length && (!weapons.length || Math.random() < AUX_ODDS) ? aux : weapons
     return list[Math.floor(Math.random() * list.length)]
   }
-  const goods = Array.from({ length: 3 }, (): Item => ({ uid: s.nextId++, kind: pick(), tier: shelfTier(), rot: 0, pos: null }))
+  const goods = Array.from({ length: 3 }, (): Item => ({ uid: s.nextId++, kind: pick(), tier: shelfTier(s.wave), rot: 0, pos: null }))
   s.items = [...s.items.filter((i) => i.pos), ...goods]
 }
 

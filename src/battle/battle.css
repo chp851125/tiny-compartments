@@ -274,10 +274,15 @@
 .panel ul,
 .panel article {
   flex: 1;
+  min-height: 0;
   margin: 0;
   padding: 8px 12px;
   overflow-y: auto;
-  scrollbar-width: none;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #7a5f45 transparent;
+  cursor: grab;
   list-style: none;
 }
 
@@ -362,4 +367,38 @@
 .menu > .primary small {
   display: block;
   font-size: 13px;
+}
+
+.weapon-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.weapon-table th,
+.weapon-table td {
+  padding: 6px;
+  border: 1px solid #23211e;
+}
+
+.weapon-table th {
+  width: 3em;
+  background: #d9bd7a;
+}
+
+.weapon-table td div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+}
+
+.weapon-table svg {
+  flex: none;
+  width: 40px;
+  height: 34px;
+}
+
+.weapon-table small {
+  display: block;
+  color: #5d554a;
 }

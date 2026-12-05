@@ -1,6 +1,7 @@
 import { SPECIAL } from '../battle/traits'
 import { ITEMS, TIERS, TIER_ATTACK } from './bag'
 import type { ItemKind } from './bag'
+import ItemIcon from './ItemIcon'
 
 type Info = { hits: string; text: string; rare?: string; divine?: string }
 
@@ -30,6 +31,34 @@ const INFO: Record<ItemKind, Info> = {
 }
 
 const AUX_LABEL: Record<string, string> = { damage: '傷害', crit: '暴擊率', critDamage: '暴擊傷害', city: '城防上限', repair: '修復', coin: '銅錢', exp: '經驗' }
+
+const GROUPS = ['單體', '多體', '範圍', '直線穿透']
+
+// 依打擊方式分組的兵器表
+export function WeaponTable() {
+  return (
+    <table className="weapon-table">
+      <tbody>
+        {GROUPS.map((group) => (
+          <tr key={group}>
+            <th>{group}</th>
+            <td>
+              {(Object.keys(ITEMS) as ItemKind[]).filter((k) => INFO[k].hits.startsWith(group)).map((k) => {
+                const def = ITEMS[k]
+                return 'attack' in def && (
+                  <div key={k}>
+                    <ItemIcon kind={k} />
+                    <span>{def.name}<small>{def.tag}・射程{def.range}</small></span>
+                  </div>
+                )
+              })}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
 
 // 未指定 tier 時（兵器庫）列出各品階數值
 export default function ItemInfo({ kind, tier }: { kind: ItemKind; tier?: number }) {

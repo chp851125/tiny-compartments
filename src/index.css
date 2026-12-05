@@ -3,13 +3,29 @@ body {
   overscroll-behavior-y: none;
 }
 
+:root {
+  --kai: 'Kaiti TC', 'BiauKai', 'DFKai-SB', 'KaiTi', serif;
+}
+
 body {
   margin: 0;
   background: #3f3a33;
   color: #23211e;
   -webkit-user-select: none;
   user-select: none;
-  font-family: 'Kaiti TC', 'BiauKai', 'DFKai-SB', 'KaiTi', serif;
+  font-family: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+}
+
+/* 楷體只用於大字；小字用黑體較清楚 */
+h1,
+h2,
+.app .primary,
+.app .ultimate {
+  font-family: var(--kai);
+}
+
+.app .primary small {
+  font-family: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
 }
 
 .app {
