@@ -1,6 +1,6 @@
 # 方寸之間
 
-古風背包整理＋直向守城小遊戲。玩法比照《勝利女神：妮姬》小遊戲「FIGHT! ARK RANGER!」，背包整理靈感來自《Save Room - Organization Puzzle》。名稱、角色、圖像一律原創，不使用上述遊戲素材。
+古風背包整理＋直向守城小遊戲。名稱、角色、圖像、旋律一律原創。
 
 ## 技術
 - Vite + React + TypeScript，部署到 GitHub Pages（repo `chp851125/tiny-compartments`，Vite `base: '/tiny-compartments/'`）
