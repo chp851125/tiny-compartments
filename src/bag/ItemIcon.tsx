@@ -32,287 +32,393 @@ function Studs({ at, r = 2.4, fill = GOLD }: { at: number[][]; r?: number; fill?
   return <>{at.map(([x, y]) => <circle key={`${x},${y}`} cx={x} cy={y} r={r} fill={fill} strokeWidth={0.9} />)}</>
 }
 
+// 齒輪
+function Gear({ x, y, r }: { x: number; y: number; r: number }) {
+  return (
+    <g>
+      {Array.from({ length: 8 }, (_, i) => (
+        <rect key={i} x={x - 3} y={y - r - 3.5} width={6} height={6} fill={IRON} transform={`rotate(${i * 45} ${x} ${y})`} />
+      ))}
+      <circle cx={x} cy={y} r={r} fill={IRON} />
+      <Trim d={`M${x - r + 3} ${y}H${x + r - 3}M${x} ${y - r + 3}V${y + r - 3}`} color="#56646a" w={1.2} />
+      <circle cx={x} cy={y} r={r * 0.35} fill={GOLD} />
+    </g>
+  )
+}
+
+// 火鴉：展翅上竄，尾曳火焰
+function Crow({ x, y, a }: { x: number; y: number; a: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${a})`}>
+      <path d="M-3 5Q-1 17 0 23Q2 16 5 12Q3 8 3 5Z" fill={LAC} />
+      <path d="M-1 7Q0 14 0.5 17Q2 12 2.5 9Z" fill={GOLD} stroke="none" />
+      <path d="M-1 -2Q-9 -12 -17 -7Q-11 -2 -3 3ZM1 -2Q9 -12 17 -7Q11 -2 3 3Z" fill={INK} />
+      <Trim d="M-13 -7L-6 -3M13 -7L6 -3" color="#8a8590" w={0.8} />
+      <ellipse cy={1} rx={4} ry={6.5} fill={INK} />
+      <circle cy={-7} r={3.6} fill={INK} />
+      <path d="M-1.4 -10L0 -15L1.4 -10Z" fill={GOLD} />
+      <circle cx={1.2} cy={-7.5} r={0.9} fill="#e2553a" stroke="none" />
+    </g>
+  )
+}
+
 // 每件以未旋轉的形狀繪製，一格 40 單位
 const ART: Record<ItemKind, ReactNode> = {
   sleeve: (
     <>
-      {[12, 20, 28].map((y) => (
-        <g key={y}>
-          <Rod d={`M40 ${y}H66`} w={2.6} />
-          <path d={`M63 ${y - 4.5}L78 ${y}L63 ${y + 4.5}L66 ${y}Z`} fill={IRON} />
-        </g>
+      <path d="M10 32H32V70Q32 76 26 76H16Q10 76 10 70Z" fill="url(#g-hide)" />
+      <Trim d="M10 44H32M10 62H32" color="#2a1a12" w={3.4} />
+      <path d="M18 40.5h6v7h-6ZM18 58.5h6v7h-6Z" fill={GOLD} />
+      <Trim d="M14 50V56M28 50V56" color="#d9ab74" w={0.9} />
+      {[13, 20, 27].map((y) => (
+        <path key={y} d={`M69 ${y - 3.5}L79 ${y}L69 ${y + 3.5}Z`} fill={IRON} />
       ))}
-      <path d="M6 7H43V33H33V75H7Z" fill={LAC} />
-      <path d="M5 6H44V12H5ZM6 68H34V76H6ZM36 6H43V34H36Z" fill={GOLD} />
-      <Trim d="M10 16V64M10 16H32" color="#f0a58c" w={1} />
-      <path d="M20 22L29 33L20 44L11 33Z" fill={JADE} />
-      <Trim d="M12 50L28 56L12 62" w={2} />
-      <Studs at={[[39.5, 17], [39.5, 26]]} r={1.6} />
+      <path d="M6 10Q6 6 10 6H63V34H10Q6 34 6 30Z" fill={LAC} />
+      <path d="M62 7H70V33H62Z" fill={IRON} />
+      <path d="M12 6H18V34H12ZM46 6H52V34H46Z" fill={GOLD} />
+      <Trim d="M22 15q3 -4 6 0q3 4 6 0q3 -4 6 0M22 25q3 -4 6 0q3 4 6 0q3 -4 6 0" color="#f6dc8c" w={1.1} />
+      <Trim d="M20 9.5H44" color="#f0a58c" w={1} />
+      <Studs at={[[57, 12], [57, 28]]} r={1.8} />
     </>
   ),
   crossbow: (
     <>
-      <path d="M8 37Q20 14 48 15H72Q100 14 112 37L106 36Q92 24 72 25H48Q28 24 14 36Z" fill={LAC} />
-      <Trim d="M16 29Q30 18 50 19M70 19Q90 18 104 29" color="#f0a58c" />
-      <Trim d="M10 36L60 31L110 36" color="#efe6cf" />
-      <path d="M52 8H68L70 70Q60 78 50 70Z" fill={WOOD} />
-      <Trim d="M56 12V68M64 40V66" color="#d9ab74" w={0.9} />
-      <path d="M45 22H75V35H45Z" fill={GOLD} />
-      <Trim d="M49 26H71M49 31H71" color="#7a571a" w={0.8} />
-      <path d="M60 1L66 13L60 10L54 13ZM64 46Q78 48 74 60L70 59Q72 51 64 52Z" fill={IRON} />
-      <Trim d="M50 40H70M51 44H69" color="#a5352a" w={2.4} />
-      <Studs at={[[11, 36], [109, 36]]} r={3.5} />
-      <Studs at={[[60, 62]]} r={3} />
+      <Rod d="M66 40Q84 48 76 70" w={3} />
+      <circle cx={76} cy={71} r={3.4} fill={GOLD} />
+      <path d="M4 34Q12 8 44 12H76Q108 8 116 34L109 34Q100 20 76 21H44Q20 20 11 34Z" fill={LAC} />
+      <Trim d="M14 25Q25 15.5 44 15.5M76 15.5Q95 15.5 106 25" color="#f0a58c" w={1} />
+      <Trim d="M7 35L60 45L113 35" color="#efe6cf" w={1.2} />
+      <circle cx={6.5} cy={34} r={3.2} fill={GOLD} />
+      <circle cx={113.5} cy={34} r={3.2} fill={GOLD} />
+      <path d="M53 26H67L68 66Q60 78 52 66Z" fill={WOOD} />
+      <Trim d="M57 34V64" color="#d9ab74" w={0.9} />
+      <path d="M57 4L60 0L63 4ZM51 5L54 1L57 5ZM63 5L66 1L69 5Z" fill={IRON} />
+      <path d="M46 4H74V30H46Z" fill={WOOD} />
+      <path d="M44 4H76V9H44ZM44 25H76V30H44Z" fill={GOLD} />
+      <path d="M50 12H70V22H50Z" fill={LAC} />
+      <circle cx={60} cy={17} r={3} fill={JADE} />
+      <path d="M56 48H64V56H56Z" fill={GOLD} />
     </>
   ),
   shotgun: (
     <>
-      <path d="M20 58L5 15Q60 -10 116 15L104 39Q64 26 20 58Z" fill={SILK} />
-      <path d="M20 58L5 15Q60 -10 116 15L112 23Q60 2 10 29Z" fill={LAC} />
-      <Trim d="M9 15Q60 -6 112 16" color="#e8c46a" />
-      <Trim d="M34 24Q48 14 56 22M44 30Q60 20 76 22" color="#4f8a76" w={2} />
-      <circle cx={80} cy={18} r={5} fill={LAC} stroke="none" />
-      {['M20 58L7 14', 'M20 58L32 6', 'M20 58L60 3', 'M20 58L90 7', 'M20 58L115 15'].map((d) => <Rod key={d} d={d} w={2.4} />)}
-      <path d="M17 56L25 58L23 77L15 76Z" fill={WOOD} />
-      <Studs at={[[20, 58]]} r={5} />
-      <Trim d="M19 76Q8 70 9 60M19 76Q13 70 15 66" color="#b3321f" w={2} />
+      <path d="M4 8Q59 -9 118 22L64 37.4Q41.5 19.7 12.8 31.1Z" fill={SILK} />
+      <Trim d="M28 27L36 17L42 23L50 12L62 25" color="#3f6480" w={1.6} />
+      <Trim d="M42 23L47 28M50 12L56 21" color="#4f9a7e" w={1.2} />
+      <circle cx={86} cy={15} r={3.6} fill={LAC} stroke="none" />
+      <Trim d="M68 23q2.5 -2 5 0M75 20q2.5 -2 5 0" color="#2a1a12" w={0.8} />
+      {[[22, 3], [44, 2], [66, 4], [88, 8], [106, 14]].map(([x, y]) => (
+        <path key={x} d={`M20 50L${x} ${y}`} stroke="#4c585c" strokeWidth={1.3} />
+      ))}
+      <Rod d="M20 50L4 8M20 50L118 22" w={4} color="#7b8689" shine="#e9eef0" />
+      <Trim d="M6 8Q59 -7 116 21" color="#c9a24e" w={1.3} />
+      <Trim d="M20 55V61" color="#a5352a" w={1.6} />
+      <circle cx={20} cy={63.5} r={3} fill={LAC} />
+      <Trim d="M18 66L15 77M20 67V78M22 66L25 77" color="#b8301f" w={1.6} />
+      <circle cx={20} cy={50} r={5} fill={GOLD} />
+      <circle cx={20} cy={50} r={1.8} fill={LAC} stroke="none" />
     </>
   ),
   repeater: (
     <>
-      <path d="M124 2Q168 20 124 40L125 34Q150 20 125 8Z" fill={LAC} />
-      <Trim d="M125 4L116 22L125 38" color="#8d8473" w={1} />
-      <path d="M6 16H146V28H6Z" fill={WOOD} />
-      <path d="M146 17L159 22L146 27Z" fill={IRON} />
-      <path d="M46 28H116V73H46Z" fill={LAC} />
-      <path d="M43 28H119V36H43ZM43 66H119V76H43Z" fill={GOLD} />
-      <path d="M54 41H108V61H54Z" fill={WOOD} />
-      <Trim d="M60 46H102M60 51H102M60 56H102" color="#e9e2c8" w={1.6} />
-      <path d="M12 12H24V32H12ZM98 13H108V31H98Z" fill={GOLD} />
-      <Studs at={[[49, 51], [113, 51]]} />
+      <path d="M46 28H114V74H46Z" fill={WOOD} />
+      <path d="M44 26H116V33H44ZM44 69H116V76H44Z" fill={GOLD} />
+      <path d="M52 37H108V65H52Z" fill={LAC} />
+      <Trim d="M56 41H104V61H56Z" color="#f6dc8c" w={1} />
+      <Gear x={80} y={51} r={9} />
+      <Rod d="M80 51L98 44" w={2.6} />
+      <circle cx={98} cy={44} r={3.2} fill={GOLD} />
+      <path d="M8 14H140V26H8Z" fill={WOOD} />
+      <Trim d="M16 17.5H136" color="#d9ab74" w={0.9} />
+      <path d="M3 12H14V28H3ZM40 13H46V27H40ZM116 13H122V27H116Z" fill={GOLD} />
+      <path d="M128 20Q124 6 136 2L139 6Q130 9 133 20Q130 31 139 34L136 38Q124 34 128 20Z" fill={LAC} />
+      <Trim d="M138 4L120 20L138 36" color="#efe6cf" w={1} />
+      <path d="M140 15L157 20L140 25Z" fill={IRON} />
+      <Studs at={[[49, 51], [111, 51]]} />
     </>
   ),
   cannon: (
     <>
-      <path d="M3 66H77V76H3Z" fill={WOOD} />
-      <Rod d="M18 68L42 26L66 68M28 52H56" w={5} />
-      <Rod d="M16 52L104 10" w={6} />
-      <Trim d="M104 10L96 28M104 10L114 28" color="#e9e2c8" />
-      <circle cx={105} cy={29} r={11} fill="url(#g-stone)" />
-      <Trim d="M99 25Q103 20 109 22M104 34L108 30" color="#e9e5da" />
-      <path d="M5 45H28V65H5Z" fill={IRON} />
-      <path d="M5 50H28V56H5Z" fill={LAC} />
-      <Studs at={[[42, 26]]} r={5.5} />
-      <Studs at={[[12, 71], [68, 71]]} r={3} />
+      <path d="M4 61H78V69H4Z" fill={WOOD} />
+      {[18, 64].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy={70} r={8} fill={WOOD} />
+          <Trim d={`M${x - 7} 70H${x + 7}M${x} 63V77`} color="#4e3220" w={1.2} />
+          <circle cx={x} cy={70} r={2.4} fill={GOLD} />
+        </g>
+      ))}
+      <Rod d="M14 63L40 26L66 63M25 47H55" w={4.4} />
+      <Trim d="M12 39L8 58M15 39L15 58M18 38L22 57" color="#c9a24e" w={1} />
+      <Rod d="M12 39L112 6" w={4.6} color="#7a4a34" shine="#c0915a" />
+      <Trim d="M112 6Q117 17 111 22M112 6Q104 14 101 21" color="#8a603a" w={1.2} />
+      <circle cx={106} cy={28} r={8} fill="url(#g-stone)" />
+      <Trim d="M101 25Q104 21 109 22" color="#e9e5da" w={1.2} />
+      <Studs at={[[63, 22.2], [88, 14]]} r={2} />
+      <circle cx={40} cy={26} r={4.5} fill={GOLD} />
     </>
   ),
   drum: (
     <>
-      <path d="M20 62L16 16H22L28 62ZM100 62L104 16H98L92 62Z" fill={WOOD} />
-      <circle cx={19} cy={14} r={10} fill={LAC} />
-      <circle cx={101} cy={14} r={10} fill={LAC} />
-      <circle cx={16} cy={11} r={2.8} fill="#fff" opacity={0.5} stroke="none" />
-      <circle cx={98} cy={11} r={2.8} fill="#fff" opacity={0.5} stroke="none" />
-      <path d="M28 47Q22 60 30 71Q60 85 90 71Q98 60 92 47Z" fill={LAC} />
-      <ellipse cx={60} cy={47} rx={32} ry={11} fill={GOLD} />
-      <ellipse cx={60} cy={46.5} rx={27} ry={8} fill={SILK} />
-      <Trim d="M52 46Q56 41 62 44Q68 47 62 50Q56 51 58 46" color="#9c3b2e" w={1.6} />
-      <Studs at={Array.from({ length: 9 }, (_, i) => [32 + i * 7, 56 + Math.sin((i / 8) * Math.PI) * 5])} r={1.8} />
-      <Trim d="M36 66Q48 74 60 65Q72 74 84 66" color="#e8c46a" w={1.6} />
-      <path d="M4 62H32V72H4ZM88 62H116V72H88Z" fill={WOOD} />
+      <Rod d="M10 38L29 9M110 38L91 9" w={3.6} />
+      <circle cx={29} cy={8} r={6.5} fill={LAC} />
+      <circle cx={91} cy={8} r={6.5} fill={LAC} />
+      <circle cx={27} cy={6} r={2} fill="#fff" opacity={0.5} stroke="none" />
+      <circle cx={89} cy={6} r={2} fill="#fff" opacity={0.5} stroke="none" />
+      <Trim d="M26 15Q32 22 27 30M94 15Q88 22 93 30" color="#b8301f" w={1.6} />
+      <path d="M22 44Q60 39 98 44V76Q60 81 22 76Z" fill={LAC} />
+      <Trim d="M34 43Q60 40 86 43M34 77Q60 80 86 77" color="#f0a58c" w={1} />
+      <Trim d="M44 58q4 -6 9 -1q-3 4 -6 1M57 63q5 -6 10 0q-3 4 -6 1M71 57q4 -5 8 0" color="#f6dc8c" w={1.2} />
+      <Studs at={[0, 1, 2, 3, 4, 5].flatMap((i) => [[30, 46 + i * 5.6], [90, 46 + i * 5.6]])} r={1.6} />
+      <ellipse cx={22} cy={60} rx={6} ry={16} fill={SILK} />
+      <ellipse cx={98} cy={60} rx={6} ry={16} fill={SILK} />
+      <ellipse cx={98} cy={60} rx={3} ry={9} fill="none" stroke="#c9a24e" strokeWidth={0.9} />
     </>
   ),
   flamer: (
     <>
-      <path d="M20 2Q38 13 31 24Q24 31 20 22Q14 31 8 23Q4 12 20 2Z" fill={LAC} />
-      <path d="M20 10Q28 17 23 23Q20 27 17 22Q13 17 20 10Z" fill={GOLD} stroke="none" />
-      <path d="M13 28H27V84H13Z" fill={IRON} />
-      <path d="M10 28H30V34H10ZM11 44H29V50H11ZM11 66H29V72H11Z" fill={GOLD} />
-      <path d="M5 82H35V113H5Z" fill={WOOD} />
-      <path d="M34 87H73V113H34Z" fill={LAC} />
-      <path d="M41 87H46V113H41ZM61 87H66V113H61ZM3 79H37V85H3Z" fill={GOLD} />
-      <circle cx={53.5} cy={100} r={5} fill={JADE} />
-      <Studs at={[[11, 92], [29, 92], [11, 106], [29, 106]]} />
+      <Rod d="M4 52H36" w={3.2} />
+      <path d="M13 34H27V86H13Z" fill={IRON} />
+      <Trim d="M16 38V82" color="#fff" w={1} />
+      <path d="M11 40H29V45H11ZM11 60H29V65H11ZM11 76H29V81H11Z" fill={GOLD} />
+      <circle cx={4} cy={52} r={3} fill={GOLD} />
+      <circle cx={36} cy={52} r={3} fill={GOLD} />
+      <path d="M12 34L7 22H33L28 34Z" fill={GOLD} />
+      <Trim d="M10 25H30" color="#8a621c" w={0.9} />
+      <path d="M20 0Q34 8 30 17Q26 23 20 20Q14 23 10 17Q6 8 20 0Z" fill={LAC} />
+      <path d="M20 7Q27 12 24 17Q21 20 20 17Q19 20 16 17Q13 12 20 7Z" fill={GOLD} stroke="none" />
+      <Trim d="M9 12Q4 9 6 3M31 12Q36 9 34 3" color="#c4452f" w={1.4} />
+      <path d="M4 84H76V116H4Z" fill={WOOD} />
+      <path d="M4 84H76V90H4ZM4 110H76V116H4ZM4 84H10V116H4ZM70 84H76V116H70Z" fill={GOLD} />
+      <path d="M40 94H66V106H40Z" fill={LAC} />
+      <circle cx={53} cy={100} r={4} fill={JADE} />
+      <Trim d="M14 96H32M14 104H32" color="#d9ab74" w={0.9} />
     </>
   ),
   bomb: (
     <>
-      <circle cx={38} cy={48} r={28} fill={INK} />
-      <Trim d="M17 40Q22 26 34 24" color="#b9b4c4" w={2.4} />
-      <path d="M27 15H49V25H27Z" fill={GOLD} />
-      <Trim d="M38 15Q42 2 62 10" color="#8a603a" w={3} />
-      <path d="M64 2L67 9L75 10L69 14L71 22L63 17L56 21L59 13L53 8L61 9Z" fill={GOLD} />
-      <path d="M26 45L38 32L50 45L38 63Z" fill={LAC} />
-      <Trim d="M38 38V56M32 45H44" w={1.8} />
-      <Trim d="M12 52Q38 66 64 52" color="#cf9f3e" w={2} />
+      <circle cx={40} cy={46} r={29} fill={INK} />
+      <Trim d="M15 36Q24 22 38 20" color="#8a8590" w={2.2} />
+      <Trim d="M11 46Q40 56 69 46" color="#c9a24e" w={1.4} />
+      <Trim d="M18 27Q42 46 30 73M62 27Q38 46 50 73M12 52Q40 36 68 52M14 60Q40 72 66 60" color="#a87050" w={1.7} />
+      <circle cx={40} cy={47} r={9} fill={GOLD} />
+      <Trim d="M35 52V42H45V50H38.5V45.5H42" color="#8a621c" w={1.3} />
+      <path d="M32 14H48V20H32Z" fill={IRON} />
+      <path d="M30 11H50V15H30Z" fill={GOLD} />
+      <Trim d="M40 11Q42 4 50 5Q56 6 58 3" color="#8a603a" w={2.4} />
+      <path d="M61 0Q67 4 63 9Q60 11 58 8Q56 5 61 0Z" fill={LAC} />
+      <path d="M61 3Q64 6 62 8Q60 8 60 6Z" fill={GOLD} stroke="none" />
     </>
   ),
   skybow: (
     <>
-      <path d="M3 38Q18 8 50 8H70Q102 8 117 38L110 37Q94 20 70 20H50Q26 20 10 37Z" fill={LAC} />
-      <Trim d="M14 27Q28 13 50 13M70 13Q92 13 106 27" color="#f0a58c" />
-      <Trim d="M7 37L60 47L113 37" color="#efe6cf" />
-      <path d="M52 12H68L69 114Q60 119 51 114Z" fill={WOOD} />
-      <path d="M45 51H75V67H45Z" fill={GOLD} />
-      <circle cx={60} cy={59} r={4.5} fill={JADE} />
-      <path d="M60 1L70 19L60 15L50 19Z" fill={IRON} />
-      <path d="M12 88H108V100H12Z" fill={LAC} />
-      <path d="M16 85H25V103H16ZM95 85H104V103H95Z" fill={GOLD} />
-      <Trim d="M56 22V48M56 72V86M56 104V112" color="#d9ab74" w={1} />
-      <Studs at={[[8, 37], [112, 37]]} r={3.5} />
+      <path d="M51 14H69L70 110Q60 117 50 110Z" fill={WOOD} />
+      <Trim d="M55 40V60M55 70V92" color="#d9ab74" w={0.9} />
+      <Trim d="M60 14V96" color="#7a4a34" w={2} />
+      <path d="M60 92L54 104L60 100L66 104Z" fill={SILK} />
+      <path d="M4 38Q12 8 44 10H76Q108 8 116 38L109 38Q100 20 76 20H44Q20 20 11 38Z" fill={LAC} />
+      <Trim d="M13 28Q25 14 44 14M76 14Q95 14 107 28" color="#f0a58c" w={1} />
+      <Trim d="M8 39L60 56L112 39" color="#efe6cf" w={1.3} />
+      <circle cx={7} cy={38} r={3.4} fill={GOLD} />
+      <circle cx={113} cy={38} r={3.4} fill={GOLD} />
+      <path d="M60 0L68 14L60 11L52 14Z" fill={IRON} />
+      <path d="M46 20H74V34H46Z" fill={GOLD} />
+      <circle cx={60} cy={27} r={4} fill={JADE} />
+      <path d="M64 64H72L70 84H66Z" fill={GOLD} />
+      <path d="M50 108H70L66 118H54Z" fill={GOLD} />
     </>
   ),
   longgun: (
     <>
-      <path d="M4 17H150V23H4Z" fill={WOOD} />
-      <Trim d="M8 18.5H146" color="#d9ab74" w={0.9} />
-      <path d="M146 14H156L172 6Q186 14 198 20Q186 26 172 34L156 26H146Z" fill={IRON} />
-      <Trim d="M158 20H194" color="#4c585c" />
-      <Trim d="M170 11Q180 16 190 19" color="#fff" w={1} />
-      <path d="M148 14Q136 12 120 4Q130 14 122 16Q132 18 118 28Q134 28 148 26Z" fill={LAC} />
-      <Trim d="M146 18Q134 16 126 10M146 23Q134 24 126 28" color="#f0a58c" w={0.8} />
-      <path d="M148 13H157V27H148ZM2 15H11V25H2ZM52 16H58V24H52ZM64 16H70V24H64Z" fill={GOLD} />
-      <Trim d="M20 17L28 23M28 17L36 23M36 17L44 23" color="#c4452f" w={2} />
+      <path d="M10 17H148V23H10Z" fill={WOOD} />
+      <Trim d="M14 18.6H144" color="#d9ab74" w={0.8} />
+      <path d="M10 16L2 20L10 24Z" fill={IRON} />
+      <path d="M8 15H14V25H8ZM40 16H44V24H40ZM100 16H104V24H100Z" fill={GOLD} />
+      <Trim d="M60 17L64 23M66 17L70 23M72 17L76 23M78 17L82 23" color="#a5352a" w={1.6} />
+      <path d="M148 14Q136 6 124 4Q132 12 126 15Q134 18 122 24Q132 26 126 34Q138 32 148 26Z" fill={LAC} />
+      <Trim d="M146 18Q136 14 128 9M146 22Q136 26 128 30" color="#f0a58c" w={0.8} />
+      <path d="M146 14H160L164 17V23L160 26H146Z" fill={GOLD} />
+      <Trim d="M151 15V25M156 15V25" color="#8a621c" w={0.8} />
+      <path d="M164 15Q176 10 198 20Q176 30 164 25Z" fill={IRON} />
+      <Trim d="M166 20H194" color="#56646a" w={1} />
+      <Trim d="M168 14.6Q180 12.4 194 19" color="#fff" w={0.8} />
     </>
   ),
   thunder: (
     <>
-      <path d="M12 8H146V16H12Z" fill={WOOD} />
-      <path d="M15 10H25V76H15Z" fill={WOOD} />
-      <path d="M36 16H132V35L120 28L108 35L96 28L84 35L72 28L60 35L48 28L36 35Z" fill={GOLD} />
-      <path d="M36 16H132V21H36Z" fill={LAC} />
-      <Trim d="M74 18L62 26H78L68 33M104 18L92 26H108L98 33" color="#9c2a1e" w={2.6} />
-      <Trim d="M44 24Q50 20 56 24M114 24Q120 20 126 24" color="#4f8a76" w={2} />
-      <Rod d="M142 12H157M142 12L153 3M142 12L153 22" w={3} color="#a9b5b8" shine="#fff" />
-      <path d="M13 50H27V55H13ZM13 62H27V67H13Z" fill={LAC} />
-      <circle cx={146} cy={12} r={5} fill={JADE} />
-      <Studs at={[[20, 12], [20, 75]]} r={4} />
+      <Rod d="M20 6V76" w={5} />
+      <path d="M16 72H24L20 80Z" fill={IRON} />
+      <path d="M17 48H23V52H17ZM17 60H23V64H17Z" fill={LAC} />
+      <path d="M20 0L25 6H15Z" fill={GOLD} />
+      <Rod d="M14 10H146" w={4} />
+      <path d="M30 13H134V32L124 38L114 32L104 38L94 32L84 38L74 32L64 38L54 32L44 38L34 32L30 34Z" fill={BLUE} />
+      <path d="M30 13H134V18H30Z" fill={LAC} />
+      <path d="M64 19L55 28H62L56 36L71 24H63L69 19ZM110 19L101 28H108L102 36L117 24H109L115 19Z" fill={GOLD} />
+      <Trim d="M38 22h7v7h-5v-3h2M80 22h7v7h-5v-3h2M122 22h7v7h-5v-3h2" color="#f6dc8c" w={1.1} />
+      <Studs at={[34, 44, 54, 64, 74, 84, 94, 104, 114, 124].map((x) => [x + 0, x % 20 === 4 ? 32 : 37.5])} r={1.5} />
+      <circle cx={149} cy={10} r={5} fill={JADE} />
+      <Trim d="M154 6l3 -3l1 3l2 -3M155 12l3 2l-1 2l3 2" color="#c9a24e" w={1.3} />
+      <Studs at={[[20, 10]]} r={3} />
     </>
   ),
   crow: (
     <>
-      <path d="M7 30H113V74H7Z" fill={WOOD} />
-      <path d="M7 20Q60 12 113 20V32H7Z" fill={LAC} />
-      <Trim d="M12 22Q60 16 108 22" color="#f0a58c" />
-      <Trim d="M14 40H40M80 40H106M14 66H40M80 66H106" color="#d9ab74" w={0.9} />
-      <path d="M26 24H34V74H26ZM86 24H94V74H86Z" fill={GOLD} />
-      <circle cx={60} cy={53} r={17} fill={GOLD} />
-      <circle cx={60} cy={53} r={13} fill="#241816" />
-      <path d="M60 3Q68 16 92 8Q86 18 96 20Q82 22 84 30Q72 26 68 32L74 46L60 39L46 46L52 32Q48 26 36 30Q38 22 24 20Q34 18 28 8Q52 16 60 3Z" fill={LAC} />
-      <Trim d="M44 17Q52 20 58 14M76 17Q68 20 62 14" color="#f2c14e" w={1.6} />
-      <Studs at={[[11, 35], [11, 69], [109, 35], [109, 69], [30, 50], [90, 50]]} r={2.2} />
+      <Crow x={38} y={15} a={-15} />
+      <Crow x={84} y={13} a={14} />
+      <path d="M6 36H114V76H6Z" fill={WOOD} />
+      <path d="M4 32H116V40H4Z" fill={LAC} />
+      <Trim d="M8 34.5H112" color="#f6dc8c" w={1} />
+      {[48, 58, 68].map((y, r) =>
+        Array.from({ length: 8 - (r % 2) }, (_, i) => (
+          <circle key={`${y},${i}`} cx={20 + i * 11.5 + (r % 2) * 5.75} cy={y} r={3.6} fill="#241816" stroke="#c9a24e" strokeWidth={1} />
+        )),
+      )}
+      <path d="M6 68H14V76H6ZM106 68H114V76H106Z" fill={GOLD} />
     </>
   ),
   puppet: (
     <>
-      <path d="M28 25H58L62 44L74 50V73H61L56 57H47V45H34L26 37H6V26H28Z" fill={WOOD} />
-      <path d="M31 27H55L58 43H48L36 40Z" fill={LAC} />
-      <circle cx={42} cy={14} r={11} fill={WOOD} />
-      <path d="M31 11Q42 -4 53 11Z" fill={LAC} />
-      <path d="M12 18Q-2 31 12 44M100 44Q116 57 100 72" fill="none" stroke="#7d8a8e" strokeWidth={4} />
-      <Trim d="M12 18V44M100 44V72" color="#8d8473" w={1} />
-      <Rod d="M5 31H28M76 58H110" w={3} color="#a9b5b8" shine="#fff" />
-      <Trim d="M37 15h2M45 15h2" color="#2a1a12" w={3} />
-      <path d="M32 31H56V36H32Z" fill={GOLD} />
-      <Studs at={[[28, 31], [60, 47], [67, 62]]} r={3.2} />
+      <path d="M12 6Q4 22 12 38L8 38Q0 22 8 6Z" fill={LAC} />
+      <Trim d="M11 7L24 22L11 37" color="#efe6cf" w={1} />
+      <Rod d="M7 22H34" w={3.4} />
+      <path d="M6 19L1 22L6 25Z" fill={IRON} />
+      <path d="M108 46Q116 62 108 78L112 78Q120 62 112 46Z" fill={LAC} />
+      <Trim d="M109 47L96 62L109 77" color="#efe6cf" w={1} />
+      <Rod d="M86 62H113" w={3.4} />
+      <path d="M114 59L119 62L114 65Z" fill={IRON} />
+      <Rod d="M50 34L41 30L34 23M70 54L80 58L88 62" w={3.4} />
+      <path d="M48 30H72L74 70H46Z" fill={WOOD} />
+      <path d="M51 36H69V52H51Z" fill={LAC} />
+      <Trim d="M54 40q3 -3 6 0q3 3 6 0M54 47q3 -3 6 0q3 3 6 0" color="#f6dc8c" w={1} />
+      <path d="M45 64H75V70H45ZM57 27H63V31H57Z" fill={GOLD} />
+      <path d="M44 70H76V76H44Z" fill={WOOD} />
+      <Studs at={[[50, 34], [41, 30], [70, 54], [80, 58], [50, 76], [70, 76]]} r={2.4} />
+      <circle cx={60} cy={18} r={10} fill={WOOD} />
+      <Trim d="M55 18h3M62 18h3" color="#2a1a12" w={2} />
+      <circle cx={54} cy={22} r={1.6} fill="#d9664c" stroke="none" />
+      <circle cx={66} cy={22} r={1.6} fill="#d9664c" stroke="none" />
+      <path d="M49 14Q60 2 71 14Z" fill={LAC} />
+      <circle cx={60} cy={5.5} r={2.4} fill={GOLD} />
     </>
   ),
   blade: (
     <>
+      <circle cx={60} cy={60} r={27} fill="none" stroke={LINE} strokeWidth={5} />
+      <circle cx={60} cy={60} r={27} fill="none" stroke="#a9b5b8" strokeWidth={2.6} />
       {[0, 90, 180, 270].map((r) => (
         <g key={r} transform={`rotate(${r} 60 60)`}>
-          <path d="M60 2Q82 24 72 50L60 46L50 50Q40 28 60 2Z" fill={IRON} />
-          <Trim d="M60 8Q70 26 66 44" color="#fff" />
-          <Trim d="M60 14V44" color="#56646a" w={1} />
-          <circle cx={60} cy={38} r={2.6} fill={JADE} />
+          <path d="M54 46Q50 20 60 2Q64 18 78 26Q68 34 66 48Z" fill={IRON} />
+          <Trim d="M60 7Q56.5 24 58 44" color="#56646a" w={1} />
+          <Trim d="M62 9Q66 18 74 25" color="#fff" w={1} />
         </g>
       ))}
-      <circle cx={60} cy={60} r={18} fill={GOLD} />
-      <circle cx={60} cy={60} r={12} fill={LAC} />
-      <circle cx={60} cy={60} r={5} fill={JADE} />
-      <circle cx={57} cy={57} r={1.5} fill="#fff" stroke="none" />
+      <circle cx={60} cy={60} r={15} fill={GOLD} />
+      <circle cx={60} cy={60} r={10} fill={LAC} />
+      <Studs at={[0, 1, 2, 3, 4, 5, 6, 7].map((i) => [60 + Math.cos(i * 0.785) * 12.5, 60 + Math.sin(i * 0.785) * 12.5])} r={1} />
+      <circle cx={60} cy={60} r={4} fill={JADE} />
     </>
   ),
   whetstone: (
     <>
-      <path d="M10 11L30 6V62L10 67Z" fill="url(#g-stone)" />
-      <Trim d="M14 14V60" color="#ece8de" />
-      <Trim d="M17 24L25 38M17 40L25 54" color="#4c4840" w={1} />
-      <path d="M4 61H36V75H4Z" fill={WOOD} />
-      <path d="M4 61H10V75H4ZM30 61H36V75H30Z" fill={GOLD} />
+      <path d="M20 0Q24 6 20 8Q16 6 20 0Z" fill={BLUE} />
+      <path d="M10 10Q20 14 30 10V58H10Z" fill="url(#g-stone)" />
+      <path d="M25 12V58H30V10Z" fill="#625d53" stroke="none" opacity={0.45} />
+      <Trim d="M14 20L22 26M14 34L24 40M14 46L20 50" color="#4c4840" w={0.9} />
+      <Trim d="M13 16V54" color="#ece8de" w={1.2} />
+      <path d="M4 56H36V76H4Z" fill={WOOD} />
+      <path d="M4 56h5v20h-5ZM31 56h5v20h-5Z" fill={GOLD} />
+      <Trim d="M12 63H28M12 69H28" color="#d9ab74" w={0.9} />
     </>
   ),
   furnace: (
     <>
-      <path d="M14 15Q18 0 23 9Q31 7 26 19Z" fill={LAC} />
-      <Rod d="M12 59L8 74M28 59L32 74M20 62V72" w={3} color="#cf9f3e" shine="#fbe8a6" />
-      <path d="M7 25H33L36 32Q41 52 28 61H12Q-1 52 4 32Z" fill={LAC} />
-      <path d="M5 19H35V27H5ZM5 33H35V37H5Z" fill={GOLD} />
-      <circle cx={20} cy={48} r={7} fill={GOLD} />
-      <circle cx={20} cy={48} r={3} fill={JADE} />
-      <Trim d="M8 42Q8 52 13 56" color="#f0a58c" />
+      <Rod d="M7 22Q1 24 3 31M33 22Q39 24 37 31" w={3} color="#cf9f3e" shine="#fbe8a6" />
+      <path d="M8 78Q5 70 11 65Q12 71 16 69Q16 62 21 59Q22 67 26 67Q28 63 30 65Q35 71 32 78Z" fill={LAC} />
+      <path d="M13 78Q12 73 15 71Q17 74 20 72Q21 68 24 66Q25 72 28 74Q29 77 28 78Z" fill={GOLD} stroke="none" />
+      <Rod d="M11 52L7 66M29 52L33 66M20 54V64" w={3} color="#cf9f3e" shine="#fbe8a6" />
+      <path d="M6 21H34Q38 40 30 54H10Q2 40 6 21Z" fill={LAC} />
+      <circle cx={20} cy={38} r={7} fill={SILK} />
+      <path d="M20 31A3.5 3.5 0 0 1 20 38A3.5 3.5 0 0 0 20 45A7 7 0 0 1 20 31Z" fill={INK} stroke="none" />
+      <path d="M8 20Q8 10 20 9Q32 10 32 20Z" fill={GOLD} />
+      <path d="M5 19H35V24H5Z" fill={GOLD} />
+      <Trim d="M12 15Q20 12 28 15" color="#8a621c" w={0.9} />
+      <circle cx={20} cy={6} r={3.5} fill={GOLD} />
     </>
   ),
   scope: (
     <>
-      <path d="M5 14H35V28H5Z" fill={WOOD} />
-      <path d="M34 11H59V31H34Z" fill={LAC} />
-      <path d="M58 8H74V34H58Z" fill={WOOD} />
-      <path d="M4 12H9V30H4ZM31 10H37V32H31ZM55 7H61V35H55ZM71 7H76V35H71Z" fill={GOLD} />
-      <Trim d="M10 17H30M38 15H54" color="#f0c9a0" w={1} />
-      <circle cx={47} cy={21} r={4} fill={JADE} />
+      <path d="M4 15H22V25H4Z" fill={WOOD} />
+      <path d="M22 12H46V28H22Z" fill={LAC} />
+      <path d="M46 8H72V32H46Z" fill={WOOD} />
+      <Trim d="M27 20q4 -4 8 0q4 4 8 0" color="#f6dc8c" w={1.1} />
+      <Trim d="M51 14H67M51 26H67" color="#d9ab74" w={0.8} />
+      <path d="M3 14H8V26H3ZM20 11H25V29H20ZM44 7H49V33H44ZM70 6H75V34H70Z" fill={GOLD} />
+      <ellipse cx={76} cy={20} rx={2.6} ry={12} fill={JADE} />
+      <Trim d="M34 28V32" color="#a5352a" w={1.4} />
+      <circle cx={34} cy={34} r={2} fill={LAC} />
+      <Trim d="M33 36L32 40M35 36L36 40" color="#b8301f" w={1.2} />
     </>
   ),
   bracer: (
     <>
-      <path d="M6 12Q40 1 74 12L70 32Q50 28 38 38Q30 50 34 72Q20 80 6 70Q12 42 6 12Z" fill={BLUE} />
-      <Trim d="M10 18Q40 8 69 17M11 65Q20 71 30 66" w={3.4} />
-      <Trim d="M14 32Q28 22 36 28Q28 36 18 52" color="#9fc4d6" />
-      <circle cx={52} cy={21} r={5} fill={LAC} />
-      <Studs at={[[24, 22], [40, 19], [64, 21], [20, 40], [19, 56]]} r={3.2} />
+      <Rod d="M30 21H52" w={4} color="#cf9f3e" shine="#fbe8a6" />
+      <Gear x={60} y={20} r={10} />
+      <path d="M8 8Q20 4 32 8L34 72Q20 78 6 72Z" fill={BLUE} />
+      <path d="M7 8Q20 3 33 8V15Q20 10 7 15ZM6 66Q20 71 34 66V72Q20 77 6 72Z" fill={GOLD} />
+      <Trim d="M12 24L28 32M28 24L12 32M12 40L28 48M28 40L12 48M12 54L28 60M28 54L12 60" color="#b8301f" w={1.4} />
+      <Trim d="M10 18Q9 40 10 62" color="#9fc4d6" w={1.2} />
+      <Studs at={[[10, 20], [30, 20], [10, 36], [30, 36], [10, 52], [30, 52]]} r={1.8} />
     </>
   ),
   toolbox: (
     <>
-      <Rod d="M26 24V12H54V24" w={4} />
-      <path d="M7 24H73V71H7Z" fill={WOOD} />
-      <path d="M5 22H75V40H5Z" fill={LAC} />
-      <Trim d="M10 26H70" color="#f0a58c" w={1} />
-      <path d="M32 34H48V50H32Z" fill={GOLD} />
-      <circle cx={40} cy={42} r={3} fill={JADE} />
-      <path d="M7 61H17V71H7ZM63 61H73V71H63Z" fill={GOLD} />
-      <Trim d="M20 55H60M20 63H60" color="#d9ab74" w={0.9} />
+      <Rod d="M20 36L42 10" w={3.4} />
+      <path d="M37.5 1.4L51.1 13.2L46.5 18.6L32.9 6.8Z" fill={IRON} />
+      <path d="M52 4H58V30H76V36H52Z" fill={GOLD} />
+      <Trim d="M55 10h3M55 16h3M55 22h3M63 33v-3M69 33v-3" color="#8a621c" w={0.8} />
+      <path d="M6 34H74V76H6Z" fill={WOOD} />
+      <path d="M4 32H76V40H4Z" fill={LAC} />
+      <Trim d="M8 34.5H72" color="#f0a58c" w={1} />
+      <Trim d="M10 52H28M52 52H70M10 64H70" color="#d9ab74" w={0.9} />
+      <path d="M33 45H47V58H33Z" fill={GOLD} />
+      <Trim d="M40 49V54" color="#2a1a12" w={1.6} />
+      <path d="M6 68H14V76H6ZM66 68H74V76H66Z" fill={GOLD} />
     </>
   ),
   barricade: (
     <>
-      {[8, 38, 68, 98].map((x) => (
+      {[10, 40, 70, 100].map((x) => (
         <g key={x}>
-          <Rod d={`M${x} 35L${x + 15} 8M${x + 15} 35L${x} 8`} w={3.6} />
-          <path d={`M${x - 2} 11L${x - 1} 2L${x + 5} 8ZM${x + 17} 11L${x + 16} 2L${x + 10} 8Z`} fill={IRON} />
+          <Rod d={`M${x} 37L${x + 12} 8M${x + 12} 37L${x} 8`} w={3.6} />
+          <path d={`M${x - 3} 10L${x - 2} 1L${x + 3} 7ZM${x + 15} 10L${x + 14} 1L${x + 9} 7Z`} fill={IRON} />
         </g>
       ))}
-      <path d="M3 19H117V28H3Z" fill={LAC} />
-      <Trim d="M7 21.5H113" color="#f0a58c" w={1} />
-      <Studs at={[[15.5, 23.5], [45.5, 23.5], [75.5, 23.5], [105.5, 23.5]]} r={3} />
+      <path d="M4 18H116V28H4Z" fill={WOOD} />
+      <Trim d="M10 20.5H60M66 25.5H110" color="#4e3220" w={0.8} />
+      <ellipse cx={4.5} cy={23} rx={3} ry={5} fill="#d9ab74" />
+      <ellipse cx={115.5} cy={23} rx={3} ry={5} fill="#d9ab74" />
+      {[16, 46, 76, 106].map((x) => <path key={x} d={`M${x - 2.5} 17H${x + 2.5}V29H${x - 2.5}Z`} fill={LAC} />)}
     </>
   ),
   jade: (
     <>
-      <path d="M20 3L34 14L31 29L20 36L9 29L6 14Z" fill={GOLD} />
-      <path d="M20 7L30 15L28 27L20 32L12 27L10 15Z" fill={JADE} />
-      <Trim d="M10 15H30M20 7L15 15L20 32L25 15Z" color="#d7f0e0" w={0.8} />
-      <circle cx={16} cy={13} r={1.6} fill="#fff" stroke="none" />
+      <Trim d="M20 1V7" color="#b8301f" w={1.6} />
+      <path d="M17 5h6v4h-6Z" fill={LAC} />
+      <circle cx={20} cy={20} r={11} fill={JADE} />
+      <circle cx={20} cy={20} r={4} fill="#f8f0da" />
+      <Trim d="M12 18q2 -5 6 -4M28 22q-2 5 -6 4" color="#d7f0e0" w={1} />
+      <circle cx={15} cy={15} r={1.3} fill="#fff" stroke="none" />
+      <circle cx={20} cy={33.5} r={1.8} fill={LAC} />
+      <Trim d="M18.5 35L17 39.5M20 35.5V40M21.5 35L23 39.5" color="#b8301f" w={1.2} />
     </>
   ),
   scroll: (
     <>
-      <path d="M9 7H31V33H9Z" fill={SILK} />
-      <Rod d="M7 5V35M33 5V35" w={4} />
-      <path d="M9 7H31V11H9ZM9 29H31V33H9Z" fill={BLUE} />
-      <Trim d="M15 14V27M21 14V25M27 14V27" color="#2a1a12" w={1.1} />
-      <path d="M22 22H28V28H22Z" fill={LAC} stroke="none" />
-      <Studs at={[[7, 4], [33, 4], [7, 36], [33, 36]]} r={2.2} />
+      <path d="M4 12L6 9L9 11V34H4Z" fill="#d9bf86" />
+      {[9, 14, 19, 24].map((x) => <path key={x} d={`M${x} 6H${x + 5}V34H${x}Z`} fill="#d9bf86" />)}
+      <Trim d="M6.5 15v3M6.5 21v4M11.5 11v3M11.5 16v6M16.5 11v4M16.5 18v3M16.5 23v3M21.5 12v4M21.5 19v5M26.5 11v3M26.5 17v4" color="#2a1a12" w={1.1} />
+      <Trim d="M3 9.5H30M3 29.5H30" color="#7a3a24" w={1.4} />
+      <rect x={29} y={4} width={8} height={32} rx={4} fill={WOOD} />
+      <Trim d="M31.5 8V32M34.5 8V32" color="#d9ab74" w={0.8} />
     </>
   ),
 }
