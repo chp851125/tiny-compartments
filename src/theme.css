@@ -3,10 +3,13 @@
   --line: #2a1a12;
   --gilt: #c9a24e;
   --gilt-light: #fbe8a6;
-  --silk: linear-gradient(#f8f0da, #eadcb9);
+  --weave: repeating-linear-gradient(0deg, #0000 0 2px, #a8915f12 2px 3px), repeating-linear-gradient(90deg, #0000 0 2px, #fffaf02e 2px 3px);
+  --silk: var(--weave), linear-gradient(#f8f0da, #eadcb9);
   --gold: linear-gradient(#fbe8a6, #dcb65c 55%, #ac802e);
   --lac: linear-gradient(#c4503a, #9b3025 55%, #661d16);
   --rosewood: linear-gradient(#5a352a, #33201a);
+  /* 描金回紋 */
+  --fret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='7'%3E%3Cpath d='M0.5 6.5H10.5V0.5H3.5V4H7.5' fill='none' stroke='%23c9a24e' stroke-width='1.1'/%3E%3C/svg%3E");
 }
 
 body {
@@ -53,7 +56,7 @@ body {
 .stats,
 .panel nav {
   color: var(--gilt-light);
-  background: var(--lac);
+  background: var(--fret) left bottom 2px / auto 7px repeat-x, var(--lac);
   border-bottom: 3px solid var(--gilt);
   box-shadow: 0 2px 0 var(--line);
 }
@@ -153,7 +156,7 @@ body {
 }
 
 .app.menu {
-  background: radial-gradient(circle at 50% 22%, #fffaeb, #eadcb9 70%, #d8c294);
+  background: var(--weave), radial-gradient(circle at 50% 30%, #fffaeb, #efe2c2 60%, #dcc79a);
 }
 
 .app.menu::before {
@@ -226,4 +229,40 @@ body {
 
 .item.selected {
   filter: drop-shadow(0 0 3px #e0442c);
+}
+
+/* 開始畫面山水與印章 */
+.app.menu > * {
+  position: relative;
+}
+
+.app.menu > .scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.menu h1 {
+  letter-spacing: 6px;
+}
+
+.menu .seal {
+  position: absolute;
+  right: -34px;
+  top: 6px;
+  padding: 5px 3px;
+  font-size: 13px;
+  line-height: 1.1;
+  writing-mode: vertical-rl;
+  letter-spacing: 0;
+  text-align: center;
+  color: #fff3e6;
+  text-shadow: none;
+  background: #b8301f;
+  border: 2px solid #b8301f;
+  outline: 1px solid #fff3e6;
+  outline-offset: -4px;
+  border-radius: 3px;
+  rotate: 4deg;
 }
