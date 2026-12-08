@@ -3,7 +3,6 @@ import { ENEMIES, FIELD } from './data'
 import type { EnemyKind } from './data'
 
 const INK = '#2a1a12'
-const PAPER = '#ece6d8'
 const RED = '#9c3b2e'
 const GOLD = '#c9a24e'
 const fill = (name: string) => `url(#g-${name})`
@@ -274,8 +273,19 @@ function Shadow() {
   return <ellipse cy={27} rx={19} ry={5} fill={INK} opacity={0.22} />
 }
 
+// 束髮紫金冠：火焰冠頂、捲雲翅、紅寶
 function Crown({ y }: { y: number }) {
-  return <path d={`M-8 ${y}L-10 ${y - 10}L-4 ${y - 5}L0 ${y - 13}L4 ${y - 5}L10 ${y - 10}L8 ${y}Z`} fill={fill('gold')} {...stroke} strokeWidth={1} />
+  return (
+    <g transform={`translate(0 ${y})`}>
+      <path d="M-8 -4Q-15 -7 -13 -14Q-9 -9 -4 -7ZM8 -4Q15 -7 13 -14Q9 -9 4 -7Z" fill={fill('gold')} {...stroke} strokeWidth={1} />
+      <path d="M0 -4Q-7 -10 0 -19Q7 -10 0 -4Z" fill={fill('gold')} {...stroke} strokeWidth={1} />
+      <path d="M0 -8Q-2.5 -11 0 -14Q2.5 -11 0 -8Z" fill={fill('lac')} />
+      <path d="M-9 0L-8 -5H8L9 0Z" fill={fill('gold')} {...stroke} strokeWidth={1} />
+      <circle cy={-2.5} r={1.8} fill={fill('lac')} {...stroke} strokeWidth={0.6} />
+      <circle cx={-5} cy={-2.5} r={1} fill={fill('jade')} />
+      <circle cx={5} cy={-2.5} r={1} fill={fill('jade')} />
+    </g>
+  )
 }
 
 // 殭屍：清代官服、補子朝珠、馬蹄袖、海水江崖下襬、額貼黃符
@@ -318,7 +328,7 @@ export function EnemyArt({ kind }: { kind: EnemyKind }) {
     return (
       <g transform={`scale(${ENEMIES[kind].radius / ENEMIES.zombie.radius})`}>
         <Zombie robe="plum" />
-        <Crown y={-33} />
+        <Crown y={-29} />
       </g>
     )
   if (kind === 'wispMother')
@@ -348,47 +358,95 @@ export function EnemyArt({ kind }: { kind: EnemyKind }) {
   if (kind === 'phantom')
     return (
       <g>
-        <path d="M0 -29Q13 -28 13 -13Q14 -2 23 6Q15 7 12 4Q16 17 13 28Q8 20 4 27Q0 19 -5 29Q-8 20 -14 25Q-11 14 -12 4Q-15 7 -23 6Q-14 -2 -13 -13Q-13 -28 0 -29Z" fill={fill('spirit')} {...stroke} />
-        <path d="M-6 -17q2 4 4 0M2 -17q2 4 4 0" fill={INK} {...stroke} strokeWidth={1.2} />
-        <ellipse cy={-8} rx={2.5} ry={3.5} fill={INK} />
-        <path d="M-7 2Q-4 12 -8 18M6 3Q4 11 7 17" fill="none" stroke="#6f97a0" strokeWidth={1.4} strokeLinecap="round" />
+        {/* 遊魂：連帽壽衣、長袖垂地、紙錢飄飛 */}
+        <ellipse cy={-2} rx={22} ry={29} fill={fill('ghost')} opacity={0.18} />
+        <path d="M0 -30Q14 -30 15 -14Q16 0 13 10Q12 20 16 30Q8 25 5 30Q2 22 -2 30Q-6 23 -11 28Q-10 18 -13 8Q-16 -2 -15 -14Q-14 -30 0 -30Z" fill={fill('spirit')} {...stroke} />
+        <path d="M-6 -2Q-4 12 -6 24M5 -2Q6 12 4 24M0 4V20" fill="none" stroke="#7fa8ac" strokeWidth={1} strokeLinecap="round" />
+        <path d="M-13 -4Q-24 2 -26 14Q-22 16 -18 13Q-17 6 -11 4ZM13 -4Q24 2 26 14Q22 16 18 13Q17 6 11 4Z" fill={fill('spirit')} {...stroke} />
+        <path d="M-26 14q-3 6 1 11M26 14q3 6 -1 11" fill="none" stroke="#6f97a0" strokeWidth={1.4} strokeLinecap="round" />
+        <path d="M0 -25Q9 -24 9 -14Q9 -6 0 -4Q-9 -6 -9 -14Q-9 -24 0 -25Z" fill={fill('ink')} {...stroke} strokeWidth={1} />
+        <ellipse cx={-3.5} cy={-14} rx={1.7} ry={2.5} fill="#c8f6f0" />
+        <ellipse cx={3.5} cy={-14} rx={1.7} ry={2.5} fill="#c8f6f0" />
+        {[[-22, -22, 20], [21, -10, -15]].map(([x, y, a]) => (
+          <g key={x} transform={`translate(${x} ${y}) rotate(${a})`}>
+            <rect x={-4} y={-4} width={8} height={8} fill="#f2e6c4" stroke={INK} strokeWidth={0.8} />
+            <circle r={1.8} fill="none" stroke={INK} strokeWidth={0.8} />
+          </g>
+        ))}
       </g>
     )
   if (kind === 'banshee')
     return (
       <g>
+        {/* 女鬼：白衣襦裙、紅披帛、長髮遮面 */}
         <Shadow />
-        <path d="M-8 -7Q-14 6 -20 25Q-12 21 -8 27Q-3 21 1 28Q6 21 10 27Q14 21 20 24Q14 6 8 -7Z" fill={fill('silk')} {...stroke} />
-        <path d="M-7 -4L-23 9L-19 15L-8 6M7 -4L23 9L19 15L8 6" fill={fill('silk')} {...stroke} />
-        <path d="M-8 3H8M-2 4L-5 20" fill="none" stroke={RED} strokeWidth={2.2} strokeLinecap="round" />
-        <ellipse cy={-15} rx={7} ry={9} fill={fill('spirit')} {...stroke} />
-        <path d="M0 -29Q-13 -28 -12 -12Q-12 2 -18 12Q-7 8 -7 -4Q-8 -17 -1 -23Q8 -17 7 -4Q7 8 18 12Q12 2 12 -12Q13 -28 0 -29Z" fill={fill('ink')} />
-        <path d="M-4 -17L-2 -16M4 -17L2 -16" {...stroke} />
-        <ellipse cy={-10} rx={2.2} ry={3.2} fill={RED} />
+        <path d="M0 -26Q-12 -26 -13 -13Q-13 2 -15 18Q-9 14 -6 6Q-8 -6 -7 -12L7 -12Q8 -6 6 6Q9 14 15 18Q13 2 13 -13Q12 -26 0 -26Z" fill={INK} />
+        <path d="M-8 -4Q-14 8 -19 26Q-13 22 -9 28Q-4 22 0 29Q4 22 9 28Q13 22 19 25Q14 8 8 -4Z" fill={fill('silk')} {...stroke} />
+        <path d="M-5 6Q-8 16 -12 24M5 6Q8 16 11 23" fill="none" stroke="#b9ad96" strokeWidth={1} />
+        <path d="M-7 -4Q-18 -2 -24 10L-17 16Q-15 6 -8 4ZM7 -4Q18 -2 24 10L17 16Q15 6 8 4Z" fill={fill('silk')} {...stroke} />
+        <path d="M-23 11L-17 15M23 11L17 15" stroke={RED} strokeWidth={1.6} />
+        <g fill="none" strokeLinecap="round">
+          <path d="M-8 -2Q-26 2 -26 14Q-27 22 -34 24M8 -2Q26 0 27 12Q28 20 35 21" stroke={INK} strokeWidth={4.4} />
+          <path d="M-8 -2Q-26 2 -26 14Q-27 22 -34 24M8 -2Q26 0 27 12Q28 20 35 21" stroke="#b8301f" strokeWidth={2.6} />
+        </g>
+        <path d="M-8 2Q0 5 8 2" fill="none" stroke={RED} strokeWidth={3} />
+        <path d="M-8 0.5Q0 3.5 8 0.5" fill="none" stroke={GOLD} strokeWidth={0.8} />
+        <path d="M-1 4Q-3 14 -6 20M1 4Q3 13 2 19" fill="none" stroke={RED} strokeWidth={1.4} strokeLinecap="round" />
+        <ellipse cy={-14} rx={6.5} ry={8.5} fill={fill('spirit')} {...stroke} />
+        <path d="M-7.8 -14Q-8 -25 0 -25Q7.5 -25 7.8 -15Q4 -20 1 -19Q-1 -12 -4 -5Q-7 -9 -7.8 -14Z" fill={INK} />
+        <path d="M2 -14.5l3.5 1" stroke={INK} strokeWidth={1.3} strokeLinecap="round" />
+        <ellipse cx={1} cy={-8} rx={1.7} ry={1.3} fill={RED} />
       </g>
     )
   if (kind === 'wisp')
     return (
       <g>
-        <path d="M2 -30Q-1 -15 10 -9Q22 3 12 13Q0 21 -12 12Q-21 0 -9 -11Q-10 -3 -4 -2Q-8 -18 2 -30Z" fill={fill('ghost')} {...stroke} />
-        <path d="M0 -10Q8 2 5 9Q0 15 -6 8Q-9 1 0 -10Z" fill={fill('spirit')} />
-        <path d="M-5 3L-2 5M5 3L2 5" {...stroke} strokeWidth={2} />
-        <path d="M-12 17q4 6 -1 11M10 18q-3 5 2 9" fill="none" stroke="#6f97a0" strokeWidth={2} strokeLinecap="round" />
+        {/* 鬼火：青磷焰層層上竄 */}
+        <path d="M0 -32Q4 -20 10 -22Q8 -14 16 -10Q24 -2 18 10Q12 22 0 22Q-12 22 -18 10Q-24 -2 -16 -12Q-14 -6 -10 -6Q-12 -18 -4 -24Q-4 -16 0 -14Q-4 -24 0 -32Z" fill={fill('ghost')} stroke="#1e3b52" strokeWidth={1.2} strokeLinejoin="round" />
+        <path d="M0 -16Q6 -8 10 -2Q14 8 8 14Q2 18 -4 16Q-12 12 -10 2Q-8 -4 -4 -6Q-4 0 -1 0Q-4 -8 0 -16Z" fill={fill('spirit')} />
+        <ellipse cy={9} rx={5} ry={6} fill="#fffdf6" opacity={0.85} />
+        <path d="M-7.5 1Q-5 0 -2.5 3.5Q-5.5 5 -7.5 1ZM7.5 1Q5 0 2.5 3.5Q5.5 5 7.5 1Z" fill="#1e3b52" />
+        <ellipse cy={10.5} rx={2} ry={3} fill="#1e3b52" />
+        {[[-16, -22, 2.2], [18, -18, 1.8], [-21, 15, 1.6], [16, 20, 1.4]].map(([x, y, r]) => (
+          <circle key={x} cx={x} cy={y} r={r} fill="#bfe8ee" stroke="#294f6b" strokeWidth={0.6} />
+        ))}
       </g>
     )
   if (kind === 'ox')
     return (
       <g>
-        <Shadow />
-        <path d="M-17 -10L-28 12L-22 16L-15 4L-18 30H-5L0 19L5 30H18L15 4L22 16L28 12L17 -10Q0 -18 -17 -10Z" fill={fill('hide')} {...stroke} />
-        <path d="M-15 6H15M-8 -8L0 4L8 -8" fill="none" stroke={GOLD} strokeWidth={2.4} />
-        <circle cy={6} r={3.4} fill={fill('jade')} {...stroke} strokeWidth={0.8} />
-        <path d="M-8 -22Q-26 -20 -25 -36Q-18 -27 -7 -28ZM8 -22Q26 -20 25 -36Q18 -27 7 -28Z" fill={fill('silk')} {...stroke} />
-        <path d="M-10 -26Q0 -32 10 -26L7 -10Q0 -5 -7 -10Z" fill={fill('hide')} {...stroke} />
-        <path d="M-6 -21L-2 -19M6 -21L2 -19" stroke="#d9734f" strokeWidth={2} strokeLinecap="round" />
-        <path d="M-3 -12h.5M3 -12h.5" stroke={PAPER} strokeWidth={2} strokeLinecap="round" />
-        <path d="M24 -14L28 30" {...stroke} strokeWidth={3} />
-        <path d="M24 -14Q36 -16 34 -2L26 -6Z" fill={fill('iron')} {...stroke} />
+        {/* 牛魔：鱗甲護肩、紅甲裙、開山斧、金鼻環 */}
+        <ellipse cy={30} rx={26} ry={6} fill={INK} opacity={0.22} />
+        <path d="M26 -30L31 30" stroke={INK} strokeWidth={4.6} strokeLinecap="round" />
+        <path d="M26 -30L31 30" stroke="#8a603a" strokeWidth={2.6} strokeLinecap="round" />
+        <path d="M27 -27Q44 -32 42 -8Q37 -15 28.5 -12Z" fill={fill('iron')} {...stroke} />
+        <path d="M30 -24Q39 -25 39 -13" fill="none" stroke="#5b676b" strokeWidth={0.9} />
+        <path d="M25 -13h7v4h-7Z" fill={fill('gold')} {...stroke} strokeWidth={0.9} />
+        <path d="M-15 14L-17 29H-5L-3 18ZM15 14L17 29H5L3 18Z" fill={fill('ink')} {...stroke} />
+        <path d="M-18 27h14v4h-15ZM4 27h14l1 4h-15Z" fill={fill('wood')} {...stroke} strokeWidth={1} />
+        <path d="M-17 -8L-28 6L-24 16L-14 4ZM17 -8L29 0L31 8L20 4Z" fill={fill('hide')} {...stroke} />
+        <circle cx={-26} cy={16} r={4} fill={fill('hide')} {...stroke} strokeWidth={1} />
+        <circle cx={30} cy={7} r={4} fill={fill('hide')} {...stroke} strokeWidth={1} />
+        <path d="M-17 -10Q-21 0 -18 14H18Q21 0 17 -10Q0 -17 -17 -10Z" fill={fill('azure')} {...stroke} />
+        <path d={[-6, -1, 4, 9].map((y, r) => Array.from({ length: 8 }, (_, i) => `M${-16 + (r % 2) * 2 + i * 4} ${y}q2 3 4 0`).join('')).join('')} fill="none" stroke="#bfd3df" strokeWidth={0.8} />
+        <path d="M-17 -10Q0 -17 17 -10" fill="none" stroke={GOLD} strokeWidth={1.6} />
+        <path d="M-18 11L-21 24L-10 22L0 26L10 22L21 24L18 11Z" fill={fill('lac')} {...stroke} />
+        <path d="M-10 13V22M0 13V25M10 13V22" stroke={GOLD} strokeWidth={1} />
+        <rect x={-17} y={9} width={34} height={5} fill={fill('ink')} {...stroke} strokeWidth={1} />
+        <circle cy={11.5} r={3.4} fill={fill('jade')} {...stroke} strokeWidth={0.8} />
+        <path d="M-24 -11Q-14 -19 -9 -9Q-14 -3 -25 -4ZM24 -11Q14 -19 9 -9Q14 -3 25 -4Z" fill={fill('gold')} {...stroke} />
+        <circle cx={-17} cy={-8} r={1.6} fill={INK} />
+        <circle cx={17} cy={-8} r={1.6} fill={INK} />
+        <path d="M-9 -25Q-24 -26 -29 -41Q-21 -33 -11 -31ZM9 -25Q24 -26 29 -41Q21 -33 11 -31Z" fill={fill('silk')} {...stroke} />
+        <path d="M-14 -29l1 3.6M14 -29l-1 3.6" stroke={INK} strokeWidth={1} />
+        <path d="M-10 -22L-16 -19L-10 -17ZM10 -22L16 -19L10 -17Z" fill={fill('hide')} {...stroke} strokeWidth={1} />
+        <path d="M-10 -26Q0 -32 10 -26L8 -13Q4 -7 0 -7Q-4 -7 -8 -13Z" fill={fill('hide')} {...stroke} />
+        <path d="M-6 -15Q0 -12 6 -15Q6 -9 0 -7Q-6 -9 -6 -15Z" fill="#c79a78" {...stroke} strokeWidth={1} />
+        <path d="M-2.5 -12h.5M2.5 -12h.5" stroke={INK} strokeWidth={1.8} strokeLinecap="round" />
+        <circle cy={-8} r={2.8} fill="none" stroke={fill('gold')} strokeWidth={1.6} />
+        <path d="M-7.5 -22L-3 -19.5M7.5 -22L3 -19.5" stroke="#e2553a" strokeWidth={2.2} strokeLinecap="round" />
+        <path d="M-8 -24L-3 -22M8 -24L3 -22" stroke={INK} strokeWidth={1.2} />
+        <path d="M-6 -28q3 -5 6 -1q3 -4 6 1Q0 -26 -6 -28Z" fill={INK} />
       </g>
     )
   return <Zombie robe={kind === 'hopper' ? 'lac' : 'azure'} />
