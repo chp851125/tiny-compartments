@@ -222,49 +222,74 @@ export const Wall = memo(function Wall() {
 })
 
 export const Hero = memo(function Hero() {
+  const thin = { ...stroke, strokeWidth: 1 }
   return (
     <g transform={`translate(${FIELD.width / 2} ${FIELD.wallY + 20})`}>
-      {/* 跨步長褲與綁腿快靴 */}
-      <path d="M-14 48L-25 74L-29 84L-18 87L-12 74L0 59L12 74L18 87L29 84L25 74L14 48Z" fill={fill('ink')} {...stroke} />
-      <path d="M-29 82L-33 94L-36 97H-21L-17 86ZM29 82L33 94L36 97H21L17 86Z" fill={fill('wood')} {...stroke} />
-      <path d="M-29 86L-18 91M-31 91L-19 94M29 86L18 91M31 91L19 94" stroke={GOLD} strokeWidth={1.2} />
-      {/* 短衫與開衩下襬 */}
-      <path d="M-8 7Q-22 9 -23 18L-14 46H14L23 18Q22 9 8 7Z" fill={fill('silk')} {...stroke} />
-      <path d="M-14 48L-23 70L-10 66L-3 73L0 55L5 72L13 66L25 69L14 48Z" fill={fill('silk')} {...stroke} />
-      <path d="M-21 67L-10 63L-4 69M6 68L13 63L22 65" fill="none" stroke="#3f6480" strokeWidth={3} />
-      <path d="M-20 64.5L-10 60.5L-4 66M6 65L13 60.5L21 62.5" fill="none" stroke={GOLD} strokeWidth={0.9} />
-      {/* 收袖、護腕與拳 */}
-      <path d="M-18 12Q-30 16 -32 30L-37 44L-27 48L-22 34L-16 25Z" fill={fill('silk')} {...stroke} />
-      <path d="M18 12Q30 15 35 26L46 38L38 46L28 34L17 25Z" fill={fill('silk')} {...stroke} />
-      <path d="M-34 35L-24 39L-27 48L-37 44ZM36 28L46 38L38 46L30 36Z" fill={fill('azure')} {...stroke} strokeWidth={1.2} />
-      <path d="M-33.5 39.5L-25.5 43M38.5 31L33 39M42.5 35L36.5 43" stroke={GOLD} strokeWidth={1} />
-      <circle cx={-33} cy={49} r={3.8} fill={fill('skin')} {...stroke} strokeWidth={1} />
-      <circle cx={44} cy={44} r={3.8} fill={fill('skin')} {...stroke} strokeWidth={1} />
-      {/* 迎風短披風 */}
-      <path d="M-17 11Q0 19 15 11L10 27Q-3 37 -12 55Q-23 73 -50 69L-40 63L-47 53L-34 53Q-36 31 -17 11Z" fill={fill('azure')} {...stroke} />
-      <path d="M-15 14Q-33 32 -31 55L-43 55L-37 62L-46 66Q-24 68 -13 52Q-5 36 7 28" fill="none" stroke={GOLD} strokeWidth={1.2} />
-      <path d="M-22 40q5 -6 9 0q-2 5 -6 2M-31 63q4 -5 8 0" fill="none" stroke="#bfe0ee" strokeWidth={1.1} strokeLinecap="round" />
-      <path d="M-10 21Q-23 39 -25 57M1 24Q-14 39 -17 58M-30 54L-39 61" fill="none" stroke={INK} strokeWidth={0.9} strokeLinecap="round" opacity={0.7} />
-      {/* 寬腰封、紅腰帶與酒葫蘆 */}
-      <path d="M-15 43Q0 47 15 43L15 52Q0 56 -15 52Z" fill={fill('lac')} {...stroke} strokeWidth={1.2} />
-      <path d="M-14 48Q0 52 14 48" fill="none" stroke={RED} strokeWidth={2.4} />
-      <path d="M-9 51Q-17 60 -28 61M-7 52Q-11 64 -20 69" fill="none" stroke={RED} strokeWidth={2.4} strokeLinecap="round" />
-      <path d="M13 52V57" stroke={RED} strokeWidth={1} />
-      <circle cx={13} cy={59.5} r={3.2} fill={fill('gold')} {...stroke} strokeWidth={1} />
-      <circle cx={13} cy={66} r={5} fill={fill('wood')} {...stroke} strokeWidth={1} />
-      {/* 斜背劍鞘 */}
-      <path d="M22 4L-20 52" stroke={INK} strokeWidth={7} strokeLinecap="round" />
-      <path d="M22 4L-20 52" stroke="#a5352a" strokeWidth={4} strokeLinecap="round" />
-      <path d="M18 8.5L14 13M-15 46L-20 52" stroke={GOLD} strokeWidth={5} />
-      {/* 頸、耳、高束馬尾 */}
-      <path d="M-4 1V9Q0 11 4 9V1Z" fill={fill('skin')} {...stroke} strokeWidth={1} />
-      <path d="M-8.5 -9q-4 1 -2 6M8.5 -9q4 1 2 6" fill={fill('skin')} {...stroke} strokeWidth={1} />
-      <path d="M0 -19Q-11 -18 -9.5 -7Q-8 3 0 5Q8 3 9.5 -7Q11 -18 0 -19Z" fill={INK} />
-      <path d="M2 -23Q-14 -34 -24 -18Q-30 -8 -45 -10Q-36 -2 -27 -5Q-31 4 -42 8Q-22 12 -15 -3Q-11 -14 -1 -14Z" fill={INK} />
-      <path d="M-5 -22Q-19 -23 -23 -8Q-26 0 -33 4M-5 -18Q-15 -15 -17 -4" fill="none" stroke="#8d8a82" strokeWidth={0.7} strokeLinecap="round" opacity={0.8} />
-      <ellipse cy={-20} rx={5} ry={4.5} fill={INK} />
-      <path d="M-5 -19Q0 -15 5 -19" fill="none" stroke={RED} strokeWidth={2.6} strokeLinecap="round" />
-      <path d="M4 -19Q17 -27 25 -19Q31 -14 39 -19M4 -18Q15 -17 19 -10Q23 -4 31 -6" fill="none" stroke={RED} strokeWidth={2} strokeLinecap="round" />
+      <ellipse cy={96} rx={30} ry={4} fill={INK} opacity={0.2} />
+      {/* 束口長褲、綁腿與快靴 */}
+      <path d="M-14 42C-18 56 -23 68 -24 82L-14 84C-13 74 -8 64 0 56C8 64 11 74 12 84L22 82C21 68 18 56 14 42Z" fill={fill('ink')} {...stroke} />
+      <path d="M-24.2 77.5L-13.8 79L-14 86L-24.6 85ZM12 79L22.3 77.5L22.6 85L12.4 86Z" fill={fill('silk')} {...thin} />
+      <path d="M-24.2 79.5L-14 83.5M-24.5 82.8L-17 86M12.3 83.5L22.4 79.5M15 86L22.5 82.8" stroke="#3f6480" strokeWidth={1.1} />
+      <path d="M-24.6 84.5C-25 89 -26.5 92.5 -29 96.5H-12.5C-13.5 92.5 -13.8 89 -14 86ZM22.6 84.5C23 89 24.5 92.5 27 96.5H10.5C11.5 92.5 12 89 12.4 86Z" fill={fill('hide')} {...stroke} />
+      <path d="M-27 93.5H-13M25 93.5H11" stroke={GOLD} strokeWidth={1.1} />
+      {/* 開衩下襬：迎風翻飛，藍緣描金 */}
+      <path d="M-12 42C-14 52 -16 62 -18 73Q0 76 18 72C16 62 14 52 12 42Z" fill={fill('silk')} {...stroke} />
+      <path d="M-12.5 45C-19 55 -28 63 -38 67Q-28 72 -18 72.5Z" fill={fill('silk')} {...stroke} />
+      <path d="M-37 66.5Q-28 71.5 -18 72.3Q0 75.3 17.6 71.4" fill="none" stroke="#3f6480" strokeWidth={2.6} />
+      <path d="M-35 65Q-27 69.6 -18.2 70.2Q0 73 17.3 69.2" fill="none" stroke={GOLD} strokeWidth={0.8} />
+      <path d="M-7 47Q-9 60 -10 71M7 47Q9 60 10 70M-17 54Q-25 62 -32 66" fill="none" stroke="#b9a888" strokeWidth={0.8} />
+      {/* 白衣上身 */}
+      <path d="M-5 1Q-15 2 -19 7Q-21 11 -17 20Q-13 31 -12.5 43H12.5Q13 31 17 20Q21 11 19 7Q15 2 5 1Z" fill={fill('silk')} {...stroke} />
+      <path d="M0 26V42M-9 30Q-10 36 -10 42M9 30Q10 36 10 42" fill="none" stroke="#b9a888" strokeWidth={0.8} />
+      {/* 雙臂：收袖、護腕、空手 */}
+      {[-1, 1].map((k) => (
+        <g key={k} transform={`scale(${k} 1)`}>
+          <path d="M15 4.5Q24.5 6 26.5 15Q29 23 31.5 31L22 33.5Q21 24 17 17Z" fill={fill('silk')} {...stroke} />
+          <path d="M20 12Q23 20 24 28" fill="none" stroke="#b9a888" strokeWidth={0.8} />
+          <path d="M31.5 30L22 33.2L24.6 46L33.2 43.2Z" fill={fill('azure')} {...stroke} strokeWidth={1.2} />
+          <path d="M23 36.8L32.3 33.6M24 41.8L32.9 38.8" stroke={GOLD} strokeWidth={1} />
+          <path d="M32.8 43.1Q34.8 49.5 31.6 52.6Q27.4 53.4 24.7 46Z" fill={fill('skin')} {...stroke} strokeWidth={1.1} />
+          <path d="M31 47.5Q32 50 30.5 52.5" fill="none" stroke="#ab8a68" strokeWidth={0.7} />
+        </g>
+      ))}
+      {/* 紅腰封、飄帶與酒葫蘆 */}
+      <path d="M-12.8 37.5Q0 40.5 12.8 37.5L12.5 45Q0 48 -12.5 45Z" fill={fill('lac')} {...stroke} strokeWidth={1.2} />
+      <path d="M-12.6 41.3Q0 44.3 12.6 41.3" fill="none" stroke={GOLD} strokeWidth={0.9} />
+      <path d="M-8 42C-16 46 -25 48 -36 46.5L-34.5 50C-24 52 -15 50 -7 45.5ZM-6.5 44.5C-12 53 -21 59 -32 59.5L-29.5 62.5C-18 62 -10 55 -4 46Z" fill={fill('lac')} {...stroke} strokeWidth={1} />
+      <path d="M11 45.5L14.5 49" stroke={RED} strokeWidth={1.2} />
+      <circle cx={15} cy={51.5} r={2.6} fill={fill('gold')} {...thin} />
+      <path d="M15 54C9.5 54.5 10 63 15 63.6C20 63 20.5 54.5 15 54Z" fill={fill('gold')} {...thin} />
+      <path d="M12.6 54.2H17.4" stroke={RED} strokeWidth={1.4} />
+      {/* 藍短披風：繫於雙肩，向左翻飛，描金滾邊、雲紋 */}
+      <path d="M-18 5.5Q0 -0.5 18 5.5Q19.5 14 15.5 22Q6 27.5 -4 26Q-14 30 -24 39.5Q-34 47.5 -51 45.5Q-42.5 41 -41.5 35Q-48.5 34 -53 28Q-41 26 -33.5 18Q-27 9.5 -18 5.5Z" fill={fill('azure')} {...stroke} />
+      <path d="M15 21Q6 26 -4 24.6Q-14 28.4 -24 37.8Q-33 45 -47.5 44.6" fill="none" stroke={GOLD} strokeWidth={1.3} />
+      <path d="M-41.5 35Q-36 33 -31 28" fill="none" stroke={GOLD} strokeWidth={1.1} />
+      <path d="M9 7.5Q4 16 -3 25M-5 7Q-14 18 -23 38M-20 10Q-29 22 -40 34.5" fill="none" stroke="#203549" strokeWidth={0.9} opacity={0.6} />
+      <path d="M-9 19c-2.5 -3 1 -6 3.5 -3.6c1 -3 5.5 -2 4.4 1.2c2.6 0.4 2.2 4 -0.6 3.8M-31 33c-2 -2.4 0.8 -4.8 2.8 -2.9c0.8 -2.4 4.4 -1.6 3.5 1" fill="none" stroke="#bfe0ee" strokeWidth={1} strokeLinecap="round" />
+      <path d="M-8.5 3.5Q0 8.5 8.5 3.5" fill="none" stroke="#3f6480" strokeWidth={3.2} strokeLinecap="round" />
+      <path d="M-8.5 3.5Q0 8.5 8.5 3.5" fill="none" stroke={GOLD} strokeWidth={0.8} />
+      {/* 斜背長劍：黑漆鞘、金飾、紅纏柄、劍穗 */}
+      <path d="M22 -11.5Q19 -5 21.5 1" fill="none" stroke={RED} strokeWidth={1.2} />
+      <path d="M21.5 0.5L19.8 7.5H23.6Z" fill={fill('lac')} {...thin} strokeWidth={0.8} />
+      <g transform="translate(13 2) rotate(33)">
+        <path d="M-2.7 0L-2.2 50Q0 54.5 2.2 50L2.7 0Z" fill={fill('ink')} {...thin} />
+        <path d="M-1.6 2V48" stroke="#8d8a92" strokeWidth={0.6} />
+        <path d="M-2.9 0H2.9L2.8 5H-2.8ZM-2.6 22H2.6V25.5H-2.6ZM-2.3 44H2.3L2.2 50Q0 54.5 -2.2 50Z" fill={fill('gold')} {...thin} strokeWidth={0.8} />
+        <path d="M-6.5 -0.5Q0 -4.5 6.5 -0.5Q0 2 -6.5 -0.5Z" fill={fill('gold')} {...thin} strokeWidth={0.8} />
+        <rect x={-1.8} y={-15} width={3.6} height={13} rx={1} fill={fill('lac')} {...thin} strokeWidth={0.8} />
+        <path d="M-1.8 -13L1.8 -10.5M-1.8 -10L1.8 -7.5M-1.8 -7L1.8 -4.5" stroke={GOLD} strokeWidth={0.6} />
+        <circle cy={-16.6} r={2.3} fill={fill('gold')} {...thin} strokeWidth={0.8} />
+      </g>
+      {/* 頸、耳、後腦與高束馬尾 */}
+      <path d="M-3.6 -5L-3.9 4Q0 6 3.9 4L3.6 -5Z" fill={fill('skin')} {...thin} />
+      <path d="M-8.3 -14Q-11.2 -13.5 -10.7 -10.2Q-10.3 -7.6 -8.1 -7.6M8.3 -14Q11.2 -13.5 10.7 -10.2Q10.3 -7.6 8.1 -7.6" fill={fill('skin')} {...thin} />
+      <path d="M0 -22.5C-8 -22.5 -9.4 -15.5 -8.8 -10C-8.3 -5 -5 -2 0 -2C5 -2 8.3 -5 8.8 -10C9.4 -15.5 8 -22.5 0 -22.5Z" fill="#241c1d" {...thin} />
+      <path d="M-6.2 -5.5Q-8.2 -14 -2.2 -21.5M-2.4 -3.4Q-3.6 -13 -0.6 -21.8M2.6 -3.4Q3.8 -13 0.8 -21.8M6.4 -5.8Q7.8 -14 2.4 -21.4" fill="none" stroke="#6d6870" strokeWidth={0.6} opacity={0.85} />
+      <path d="M2 -25C0 -32 -8 -34 -14 -30C-20 -26 -22 -18 -27 -10C-31 -4 -36 0 -42 2C-36 -1 -33 -3 -31 -6C-33 0 -36 5 -41 9C-34 8 -29 2 -26 -4C-26 2 -28 7 -31 12C-24 8 -22 -2 -20 -10C-18 -17 -15 -24 -9 -26C-6 -27 -3 -25 -2 -23Z" fill="#241c1d" {...thin} />
+      <path d="M-1 -28C-7 -31 -13 -28 -17 -22C-21 -15 -24 -6 -33 2M-5 -26.5C-11 -26 -15 -20 -18 -12C-20 -5 -23 2 -27 7" fill="none" stroke="#7a7680" strokeWidth={0.7} strokeLinecap="round" opacity={0.85} />
+      <ellipse cy={-23.5} rx={3.8} ry={3.2} fill="#241c1d" {...thin} />
+      <path d="M-3.8 -22.6Q0 -20.4 3.8 -22.6" fill="none" stroke={RED} strokeWidth={2.2} strokeLinecap="round" />
+      <path d="M-2.5 -21.6C-8 -20 -10 -15 -16.5 -15.5M-1.5 -21.2C-5 -17 -6.5 -12 -12 -10" fill="none" stroke={RED} strokeWidth={1.4} strokeLinecap="round" />
     </g>
   )
 })
