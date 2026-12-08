@@ -15,7 +15,10 @@ const GRADIENTS: Record<string, [string, string, string]> = {
   ghost: ['#b9e4ea', '#5d99ab', '#294f6b'],
   skin: ['#f1ddbb', '#d9bd97', '#ab8a68'],
   corpse: ['#c3cfbb', '#94a38e', '#5f6e5c'],
-  peak: ['#4f9a86', '#7f9f8c', '#ece6d8'],
+  peak: ['#3f6480', '#4f9a7e', '#d8c59a'],
+  far: ['#9fb8c4', '#c4d2c8', '#efe6cf'],
+  brick: ['#9a9a92', '#74766f', '#4c4d48'],
+  slab: ['#e6d8b4', '#d4c39b', '#bba77c'],
 }
 
 export default function Defs() {
@@ -29,6 +32,16 @@ export default function Defs() {
             <stop offset="1" stopColor={dark} />
           </linearGradient>
         ))}
+        <pattern id="p-silk" width="5" height="5" patternUnits="userSpaceOnUse">
+          <path d="M0 0.5H5M0 3H5" stroke="#a8915f" strokeWidth={0.5} opacity={0.18} />
+          <path d="M1.5 0V5M4 0V5" stroke="#fffaf0" strokeWidth={0.5} opacity={0.35} />
+        </pattern>
+        <radialGradient id="g-sun">
+          <stop offset="0" stopColor="#d8553a" />
+          <stop offset="0.55" stopColor="#c4452f" />
+          <stop offset="0.75" stopColor="#c4452f" stopOpacity="0.25" />
+          <stop offset="1" stopColor="#c4452f" stopOpacity="0" />
+        </radialGradient>
         <radialGradient id="g-glow">
           <stop offset="0" stopColor="#ffd98a" stopOpacity="0.75" />
           <stop offset="1" stopColor="#ffd98a" stopOpacity="0" />
