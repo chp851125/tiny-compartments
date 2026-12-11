@@ -3,11 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/src/art/ui-icon.png" />
     <title>方寸之間</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div style="position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #f3e8cc; color: #8f2a20; font: 700 36px 'Kaiti TC', 'BiauKai', 'DFKai-SB', 'KaiTi', serif">
+        方寸之間
+        <div style="width: 200px; height: 10px; overflow: hidden; background: #33201a; border: 2px solid #2a1a12; border-radius: 6px">
+          <div id="load-bar" style="width: 0; height: 100%; background: #dcb65c; transition: width 0.2s"></div>
+        </div>
+        <small style="font-size: 16px">載入中…</small>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

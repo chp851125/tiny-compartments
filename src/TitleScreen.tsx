@@ -3,19 +3,21 @@ import DetailPanel from './battle/DetailPanel'
 import './battle/battle.css'
 import { WeaponTable } from './bag/ItemInfo'
 import SoundToggle from './SoundToggle'
-import { TitleScene } from './battle/art'
+import { art } from './assets'
 
 export default function TitleScreen({ onStart }: { onStart: (endless: boolean) => void }) {
   const [view, setView] = useState<'menu' | 'help' | 'codex'>('menu')
   return (
     <main className="app battle menu">
-      <TitleScene />
+      <img className="scene" src={art('bg-title')} alt="" />
       <h1>方寸之間<span className="seal" aria-hidden="true">守城</span></h1>
       <p>整理行囊，守住城關</p>
       <button className="primary" onClick={() => onStart(false)}>尋常模式<small>守滿 100 波即勝</small></button>
       <button className="primary" onClick={() => onStart(true)}>無限模式<small>波次無限・換貨重整不限次</small></button>
-      <button onClick={() => setView('help')}>玩法介紹</button>
-      <button onClick={() => setView('codex')}>兵器庫</button>
+      <div className="row">
+        <button onClick={() => setView('help')}>玩法介紹</button>
+        <button onClick={() => setView('codex')}>兵器庫</button>
+      </div>
       <SoundToggle />
       {view === 'codex' && <DetailPanel onClose={() => setView('menu')} />}
       {view === 'help' && (
