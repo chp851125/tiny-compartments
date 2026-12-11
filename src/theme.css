@@ -3,8 +3,7 @@
   --line: #2a1a12;
   --gilt: #c9a24e;
   --gilt-light: #fbe8a6;
-  --weave: repeating-linear-gradient(0deg, #0000 0 2px, #a8915f12 2px 3px), repeating-linear-gradient(90deg, #0000 0 2px, #fffaf02e 2px 3px);
-  --silk: var(--weave), linear-gradient(#f8f0da, #eadcb9);
+  --silk: url('./art/ui-silk.webp') #f3e8cc;
   --gold: linear-gradient(#fbe8a6, #dcb65c 55%, #ac802e);
   --lac: linear-gradient(#c4503a, #9b3025 55%, #661d16);
   --rosewood: linear-gradient(#5a352a, #33201a);
@@ -155,10 +154,6 @@ body {
   border-color: #8a621c;
 }
 
-.app.menu {
-  background: var(--weave), radial-gradient(circle at 50% 30%, #fffaeb, #efe2c2 60%, #dcc79a);
-}
-
 .app.menu::before {
   content: '';
   position: absolute;
@@ -187,9 +182,8 @@ body {
 
 .box b {
   color: #c9a24e;
-  background: var(--rosewood);
+  background: url('./art/ui-cell.webp') center / 100% 100%;
   border-color: #1d120e;
-  opacity: 0.88;
 }
 
 .box b.open {
@@ -241,6 +235,8 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
 }
 
 .menu h1 {
@@ -269,4 +265,30 @@ body {
 
 .app.menu > .panel {
   position: fixed;
+}
+
+/* 圖片按鈕底板：主按鈕紅漆、其餘大按鈕描金 */
+.battle button.primary,
+.menu.battle .row button,
+.shop .actions button {
+  background: none;
+  border: 6px solid transparent;
+  border-image: url('./art/ui-button-gold.webp') 74 fill / 20px stretch;
+  box-shadow: none;
+}
+
+.battle button.primary,
+.shop .actions button.on {
+  border-image-source: url('./art/ui-button-red.webp');
+}
+
+.battle button.primary:not(:disabled):active,
+.menu.battle .row button:active,
+.shop .actions button:not(:disabled):active {
+  box-shadow: none;
+  filter: brightness(0.9);
+}
+
+.battle.shop button.primary {
+  padding-block: 6px;
 }

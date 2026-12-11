@@ -52,7 +52,7 @@ function Status({ e, time }: { e: Enemy; time: number }) {
           const a = time * 6 + (i * Math.PI * 2) / 3
           return (
             <path key={i} d="M0 -6L1.8 -1.8L6 0L1.8 1.8L0 6L-1.8 1.8L-6 0L-1.8 -1.8Z" fill={GOLD} stroke={INK} strokeWidth={1.2}
-              transform={`translate(${Math.cos(a) * r * 0.7} ${-r - 22 + Math.sin(a) * 5})`} />
+              transform={`translate(${Math.cos(a) * r * 0.7} ${-r * 2 - 20 + Math.sin(a) * 5})`} />
           )
         })}
     </g>
@@ -68,12 +68,12 @@ export function EnemySprite({ e, time }: { e: Enemy; time: number }) {
         <EnemyArt kind={e.kind} />
       </g>
       {boss && (
-        <text y={-r - 20} textAnchor="middle" fontSize={15} fontWeight={700} fill="#ece6d8" stroke={INK} strokeWidth={4} paintOrder="stroke">{boss}</text>
+        <text y={-r * 2 - 14} textAnchor="middle" fontSize={15} fontWeight={700} fill="#ece6d8" stroke={INK} strokeWidth={4} paintOrder="stroke">{boss}</text>
       )}
       {(boss || e.hp < e.maxHp) && (
         <g>
-          <rect x={-r} y={-r - 14} width={r * 2} height={6} rx={3} fill={INK} />
-          <rect x={-r} y={-r - 14} width={Math.max(0, (r * 2 * e.hp) / e.maxHp)} height={6} rx={3} fill={RED} />
+          <rect x={-r} y={-r * 2 - 9} width={r * 2} height={6} rx={3} fill={INK} />
+          <rect x={-r} y={-r * 2 - 9} width={Math.max(0, (r * 2 * e.hp) / e.maxHp)} height={6} rx={3} fill={RED} />
         </g>
       )}
     </g>
