@@ -184,7 +184,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
     ? '不限次數'
     : shop.rerolls < FREE_REROLLS
       ? `免費 ${FREE_REROLLS - shop.rerolls}`
-      : `銅錢 ${rerollCost(shop)}`
+      : `銅錢 ${rerollCost(shop, wave)}`
 
   return (
     <main className="app battle shop">
@@ -260,7 +260,7 @@ export default function ShopScreen({ wave, waves, coin, shop, items, open, unloc
             sfx('coin')
             onReroll()
           }}
-          disabled={!canReroll(coin, shop)}
+          disabled={!canReroll(coin, shop, wave)}
         >
           換一批貨<small>{rerollNote}</small>
         </button>

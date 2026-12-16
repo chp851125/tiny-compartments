@@ -10,7 +10,7 @@ import { Road, Wall } from './art'
 import DetailPanel from './DetailPanel'
 import { BOSS_SETS, FIELD, WAVE_COUNT } from './data'
 import { DamageNumber, Defender, Dissolve, EnemySprite } from './fx'
-import { BEAM_LIFE, HEX_LIFE, RAGE_MAX, SWORD_LIFE, canUltimate, newGame, startWave, step, ultimate } from './sim'
+import { BEAM_LIFE, HEX_LIFE, RAGE_MAX, SWORD_LIFE, canUltimate, endGame, newGame, startWave, step, ultimate } from './sim'
 import TraitPicker from './TraitPicker'
 import { expNeeded, maxed, pickTrait, reloadTime, rerollTraits } from './traits'
 import './battle.css'
@@ -79,7 +79,20 @@ export default function BattleScreen({ endless, onExit }: { endless: boolean; on
   }, [])
 
   const g = game.current
-  const panel = detail && <DetailPanel items={g.items} open={g.open} traits={g.traits} onClose={() => setDetail(false)} />
+  const panel = detail && (
+    <DetailPanel
+      items={g.items}
+      open={g.open}
+      traits={g.traits}
+      onClose={() => setDetail(false)}
+      onEnd={() => {
+        endGame(g)
+        setDetail(false)
+        setPaused(false)
+        redraw()
+      }}
+    />
+  )
   if (g.phase === 'ready' && !g.offer) {
     return (
       <>
@@ -191,12 +204,19 @@ export default function BattleScreen({ endless, onExit }: { endless: boolean; on
           {g.pops.map((p) => <DamageNumber key={p.id} p={p} />)}
         </svg>
 
-        {(g.phase === 'won' || g.phase === 'lost') && (
+        {(g.phase === 'won' || g.phase === 'lost' || g.phase === 'ended') && (
           <div className="overlay">
-            <h2>{g.phase === 'won' ? '守城功成' : '城破'}</h2>
-            {endless && <p>撐過 {g.wave - 1} 波</p>}
-            <button className="primary" onClick={restart}>再戰一局</button>
-            <button onClick={onExit}>回主畫面</button>
+            <h2>{g.phase === 'won' ? '守城功成' : g.phase === 'lost' ? '城破' : '收兵結算'}</h2>
+            {(endless || g.phase === 'ended') && <p>撐過 {g.wave - 1} 波</p>}
+            {g.phase === 'ended' && <p>修為 {g.level} 級・銅錢 {g.coin}</p>}
+            {g.phase === 'ended' ? (
+              <button className="primary" onClick={onExit}>回主畫面</button>
+            ) : (
+              <>
+                <button className="primary" onClick={restart}>再戰一局</button>
+                <button onClick={onExit}>回主畫面</button>
+              </>
+            )}
           </div>
         )}
         <button className="detail-open" onClick={() => setDetail(true)}>詳情</button>
