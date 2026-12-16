@@ -7,10 +7,6 @@ import type { ItemKind } from './bag'
 // 圖與形狀不合的兵器：把原圖切成幾塊（src 為原圖比例 x0,y0,x1,y1），各自拉伸到占格（dst 單位：格）
 type Piece = { src: [number, number, number, number]; dst: [number, number, number, number] }
 const PIECES: Partial<Record<ItemKind, Piece[]>> = {
-  shotgun: [
-    { src: [0, 0, 1, 0.61], dst: [0, 0, 3, 1] },
-    { src: [0, 0.61, 0.35, 1], dst: [0, 1, 1, 2] },
-  ],
   thunder: [
     { src: [0, 0, 1, 0.67], dst: [0, 0, 4, 1] },
     { src: [0, 0.67, 0.25, 1], dst: [0, 1, 1, 2] },
