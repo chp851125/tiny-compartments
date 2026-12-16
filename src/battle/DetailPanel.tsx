@@ -9,13 +9,14 @@ import { describe } from './TraitPicker'
 import { isGeneral, traitTotals } from './traits'
 import type { Trait } from './traits'
 
-type Props = { items?: Item[]; open?: Set<number>; traits?: Trait[]; onClose: () => void }
+type Props = { items?: Item[]; open?: Set<number>; traits?: Trait[]; onClose: () => void; onEnd?: () => void }
 
 const TABS = ['持有兵器', '已選特性', '兵器分類', '兵器庫'] as const
 
 // 未傳入 items（主畫面）時只顯示兵器分類與兵器庫
-export default function DetailPanel({ items, open, traits = [], onClose }: Props) {
+export default function DetailPanel({ items, open, traits = [], onClose, onEnd }: Props) {
   const [tab, setTab] = useState<(typeof TABS)[number]>(items ? '持有兵器' : '兵器庫')
+  const [confirm, setConfirm] = useState(false)
   const held = items?.filter((i) => i.pos) ?? []
   const entry = (kind: ItemKind, key: string | number, tier?: number) => (
     <li key={key} className={tier === undefined ? '' : `tier${tier}`}>
@@ -57,6 +58,18 @@ export default function DetailPanel({ items, open, traits = [], onClose }: Props
       )}
       {tab === '兵器分類' && <article><TagTable /></article>}
       {tab === '兵器庫' &&<ul>{(Object.keys(ITEMS) as ItemKind[]).map((k) => entry(k, k))}</ul>}
+      {onEnd && (
+        <footer>
+          {confirm ? (
+            <>
+              <button className="primary" onClick={onEnd}>確定結算</button>
+              <button onClick={() => setConfirm(false)}>取消</button>
+            </>
+          ) : (
+            <button onClick={() => setConfirm(true)}>結束本局並結算</button>
+          )}
+        </footer>
+      )}
     </div>
   )
 }

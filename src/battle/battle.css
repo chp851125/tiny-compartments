@@ -463,3 +463,15 @@
 .menu .sound button {
   width: 84px;
 }
+
+.panel footer {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 2px solid #23211e;
+}
+
+.panel footer button {
+  flex: 1;
+  padding: 10px 0;
+}

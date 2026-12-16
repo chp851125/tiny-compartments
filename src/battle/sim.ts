@@ -64,7 +64,9 @@ const SLOW_FACTOR = 0.55
 const BURN_RATE = 0.15
 const RAMP_MAX = 0.5
 const DAZE_FACTOR = 0.5
-const REPAIR_EVERY = 15
+const REPAIR_EVERY = 30
+// 首領被擊退的距離比例
+const BOSS_KNOCK = 0.5
 export const HEX_LIFE = 0.6
 export const SWORD_LIFE = 0.6
 export const POP_LIFE = 0.7
@@ -77,7 +79,8 @@ const POP_MAX = 40
 export const RAGE_MAX = 60
 const ULT_DAMAGE = 60
 
-export type Phase = 'ready' | 'fighting' | 'won' | 'lost'
+// ended：玩家主動結束並結算
+export type Phase = 'ready' | 'fighting' | 'won' | 'lost' | 'ended'
 
 export type Game = {
   phase: Phase
@@ -183,6 +186,13 @@ export function newGame(bossSet = 0, endless = false): Game {
   return game
 }
 
+export function endGame(g: Game) {
+  if (g.phase === 'won' || g.phase === 'lost' || g.phase === 'ended') return
+  g.phase = 'ended'
+  g.offer = null
+  sfx('clear')
+}
+
 export function startWave(g: Game) {
   if (g.phase !== 'ready' || g.unlocks > 0) return
   g.phase = 'fighting'
@@ -202,7 +212,9 @@ export function startWave(g: Game) {
 }
 
 // 第 10 波後：無限模式逐波指數遞增；尋常模式依 100 波曲線
-const GROWTH = { linear: 0.16, rate: 1.04 }
+const GROWTH = { linear: 0.2, rate: 1.04 }
+// 首領血量另乘（每波 +3%），讓首領無法單靠數值壓過，得靠擊退與控場拖住
+const bossScale = (wave: number) => 1 + wave * 0.03
 const hpScale = (wave: number, endless: boolean) => {
   const base = 1 + (Math.min(wave, CHAPTER) - 1) * 0.12
   const over = Math.max(0, wave - CHAPTER)
@@ -211,7 +223,7 @@ const hpScale = (wave: number, endless: boolean) => {
 
 function addEnemy(g: Game, kind: EnemyKind, x: number, y: number) {
   const def = ENEMIES[kind]
-  const hp = Math.round(def.hp * hpScale(g.wave, g.shop.endless))
+  const hp = Math.round(def.hp * hpScale(g.wave, g.shop.endless) * (def.boss ? bossScale(g.wave) : 1))
   g.enemies.push({
     id: g.nextId++,
     kind,
@@ -390,7 +402,7 @@ function hitArea(g: Game, x: number, y: number, radius: number, amount: number) 
   }
 }
 
-// 兵器命中：傷害加上附帶效果；首領不受擊退，暈眩減半
+// 兵器命中：傷害加上附帶效果；首領擊退距離減半、暈眩減半
 function strike(g: Game, e: Enemy, w: WeaponDef, amount = w.attack) {
   if (e.hp <= 0 || e.faded > 0) return
   damage(g, e, amount, true, w.crit)
@@ -403,8 +415,8 @@ function strike(g: Game, e: Enemy, w: WeaponDef, amount = w.attack) {
     e.burn = w.burn
     e.burnDamage = amount * BURN_RATE
   }
-  if (w.knock && !boss) {
-    e.y = Math.max(Math.min(0, e.y), e.y - w.knock)
+  if (w.knock) {
+    e.y = Math.max(Math.min(0, e.y), e.y - w.knock * (boss ? BOSS_KNOCK : 1))
     e.pushed = PUSH_TIME
   }
 }

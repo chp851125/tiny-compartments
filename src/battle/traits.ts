@@ -13,17 +13,27 @@ const TIER_ODDS = [0.65, 0.27, 0.08]
 // 每個選項抽到專屬特性的機率
 const SPECIAL_ODDS = 0.08
 
-type General = { name: string; values: number[]; text: (v: number) => string }
+// 滿級後經驗化為銅錢的比例
+const EXP_COIN = 0.25
+// 擊退距離加成上限
+const KNOCK_CAP = 0.5
+
+// tag：持有該類兵器才會出現；weight：出現權重（預設 1）
+type General = { name: string; values: number[]; text: (v: number) => string; tag?: Tag; weight?: number }
 type Special = { name: string; tag: Tag; text: string }
 
 export const GENERAL = {
-  damage: { name: '勁力', values: [8, 14, 22], text: (v) => `傷害 +${v}%` },
+  damage: { name: '勁力', values: [5, 8, 12], text: (v) => `全兵器傷害 +${v}%`, weight: 0.4 },
+  dmgNormal: { name: '精鍛', values: [8, 14, 22], text: (v) => `普通兵器傷害 +${v}%`, tag: '普通' },
+  dmgBlast: { name: '轟裂', values: [8, 14, 22], text: (v) => `範圍兵器傷害 +${v}%`, tag: '範圍' },
+  dmgLine: { name: '破空', values: [8, 14, 22], text: (v) => `穿透兵器傷害 +${v}%`, tag: '穿透' },
+  dmgSummon: { name: '御械', values: [8, 14, 22], text: (v) => `召喚兵器傷害 +${v}%`, tag: '召喚' },
   reload: { name: '快手', values: [6, 10, 15], text: (v) => `裝填時間 −${v}%` },
   crit: { name: '鷹眼', values: [5, 8, 12], text: (v) => `暴擊率 +${v}%` },
   city: { name: '固城', values: [8, 12, 18], text: (v) => `城防上限與回復 +${v}%` },
   coin: { name: '聚寶', values: [10, 15, 25], text: (v) => `銅錢 +${v}%` },
   range: { name: '遠目', values: [8, 12, 18], text: (v) => `射程 +${v}%` },
-  knock: { name: '沉勁', values: [15, 25, 40], text: (v) => `擊退距離 +${v}%` },
+  knock: { name: '沉勁', values: [4, 7, 10], text: (v) => `擊退距離 +${v}%` },
 } satisfies Record<string, General>
 
 export const SPECIAL = {
@@ -52,6 +62,9 @@ const values = (g: Pick<Game, 'traits'>, id: GeneralId) =>
 
 const total = (g: Game, id: GeneralId) => values(g, id).reduce((a, b) => a + b, 0)
 
+const TAG_DAMAGE: Record<Tag, GeneralId> = { 普通: 'dmgNormal', 範圍: 'dmgBlast', 穿透: 'dmgLine', 召喚: 'dmgSummon' }
+const knockBonus = (g: Game) => Math.min(KNOCK_CAP, total(g, 'knock'))
+
 const hasFor = (g: Game, w: WeaponDef, ids: Partial<Record<Tag, SpecialId>>) => {
   const id = ids[w.tag]
   return !!id && has(g, id)
@@ -68,12 +81,12 @@ export const leavesFire = (g: Game, w: WeaponDef) => w.tag === '範圍' && has(g
 
 export function boosted(g: Game, w: WeaponDef): WeaponDef {
   const special = hasFor(g, w, { 普通: 'pierce', 穿透: 'lance' }) ? 0.3 : 0
-  const bonus = 1 + total(g, 'damage') + auxTotal(g.items, 'damage') + special
+  const bonus = 1 + total(g, 'damage') + total(g, TAG_DAMAGE[w.tag]) + auxTotal(g.items, 'damage') + special
   return {
     ...w,
     attack: w.attack * bonus,
     blast: w.blast && w.blast * (has(g, 'wide') ? 1.35 : 1),
-    knock: w.knock && w.knock * (1 + total(g, 'knock')),
+    knock: w.knock && w.knock * (1 + knockBonus(g)),
     reach: reach(g),
   }
 }
@@ -82,13 +95,22 @@ function roll(g: Game): Trait[] {
   const tags = new Set(g.items.filter((i) => i.pos).map((i) => ITEMS[i.kind].tag))
   const weapons = equipped(g.items)
   // 射程與擊退特性只在有用得上的兵器時出現
-  const useless: Partial<Record<GeneralId, boolean>> = { range: weapons.every((w) => w.range === '遠'), knock: !weapons.some((w) => w.knock) }
-  const generals = (Object.keys(GENERAL) as GeneralId[]).filter((id) => !useless[id])
+  const useless: Partial<Record<GeneralId, boolean>> = {
+    range: weapons.every((w) => w.range === '遠'),
+    knock: !weapons.some((w) => w.knock) || total(g, 'knock') >= KNOCK_CAP,
+  }
+  const meta = (id: GeneralId): General => GENERAL[id]
+  const generals = (Object.keys(GENERAL) as GeneralId[]).filter((id) => !useless[id] && (!meta(id).tag || tags.has(meta(id).tag!)))
   const specials = (Object.keys(SPECIAL) as SpecialId[]).filter((id) => tags.has(SPECIAL[id].tag as Tag) && !has(g, id))
   const draw = <T,>(pool: T[]) => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]
+  const drawGeneral = () => {
+    let r = Math.random() * generals.reduce((sum, id) => sum + (meta(id).weight ?? 1), 0)
+    const i = generals.findIndex((id) => (r -= meta(id).weight ?? 1) < 0)
+    return generals.splice(Math.max(0, i), 1)[0]
+  }
   return Array.from({ length: 3 }, (): Trait => {
     if (specials.length && Math.random() < SPECIAL_ODDS) return { id: draw(specials) }
-    const id = draw(generals)
+    const id = drawGeneral()
     let r = Math.random()
     const tier = TIER_ODDS.findIndex((odds) => (r -= odds) < 0)
     return { id, tier: Math.max(0, tier) }
@@ -100,7 +122,8 @@ export function traitTotals(g: Pick<Game, 'traits'>) {
   return (Object.keys(GENERAL) as GeneralId[]).flatMap((id) => {
     const list = values(g, id)
     if (!list.length) return []
-    const sum = id === 'reload' ? 1 - list.reduce((r, v) => r * (1 - v), 1) : list.reduce((a, b) => a + b, 0)
+    const plain = list.reduce((a, b) => a + b, 0)
+    const sum = id === 'reload' ? 1 - list.reduce((r, v) => r * (1 - v), 1) : id === 'knock' ? Math.min(KNOCK_CAP, plain) : plain
     return [GENERAL[id].text(Math.round(sum * 100))]
   })
 }
@@ -109,10 +132,13 @@ export const maxed = (g: Game) => !g.shop.endless && g.level >= LEVEL_CAP
 
 export function levelUp(g: Game) {
   if (maxed(g)) {
-    g.coin += g.exp
+    g.coinPart += g.exp * EXP_COIN
+    const whole = Math.floor(g.coinPart + 1e-6)
+    g.coin += whole
+    g.coinPart -= whole
     g.exp = 0
   }
-  if (g.offer || g.phase === 'won' || g.phase === 'lost' || maxed(g) || g.exp < expNeeded(g.level)) return
+  if (g.offer || g.phase === 'won' || g.phase === 'lost' || g.phase === 'ended' || maxed(g) || g.exp < expNeeded(g.level)) return
   g.exp -= expNeeded(g.level)
   g.level++
   g.offer = roll(g)

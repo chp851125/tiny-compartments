@@ -33,7 +33,7 @@ const AUX = {
   furnace: { name: '赤陽丹爐', tag: '輔助', shape: '#/#', aux: { damage: [0.1, 0.2, 0.3, 0.4], city: [-0.04, -0.08, -0.12, -0.16] } },
   scope: { name: '千里鏡', tag: '輔助', shape: '##', aux: { critDamage: [0.12, 0.18, 0.24, 0.3] } },
   bracer: { name: '護腕機括', tag: '輔助', shape: '##/#.', aux: { damage: [0.05, 0.1, 0.15, 0.2] } },
-  toolbox: { name: '工匠箱', tag: '輔助', shape: '##/##', aux: { repair: [100, 150, 200, 250] } },
+  toolbox: { name: '工匠箱', tag: '輔助', shape: '##/##', aux: { repair: [50, 75, 100, 125] } },
   barricade: { name: '拒馬', tag: '輔助', shape: '###', aux: { city: [0.2, 0.25, 0.3, 0.35], reflect: [0, 0, 0, 0.5] } },
   jade: { name: '翡翠', tag: '輔助', shape: '#', aux: { coin: [0.05, 0.1, 0.15, 0.2] } },
   scroll: { name: '兵法殘卷', tag: '輔助', shape: '#', aux: { exp: [0.1, 0.2, 0.3, 0.4] } },
@@ -157,10 +157,13 @@ export const newShop = (endless = false): Shop => ({ rerolls: 0, expelled: [], e
 
 export const expelsLeft = (shop: Shop) => (shop.endless ? ENDLESS_EXPELS : EXPELS) - shop.expelled.length
 
-export const rerollCost = (shop: Shop) =>
-  shop.endless || shop.rerolls < FREE_REROLLS ? 0 : 10 * (shop.rerolls - FREE_REROLLS + 1)
+// 每次固定加 10；章節越後面整體加價越多（每章 +50%），壓住後期銅錢暴增
+export const rerollCost = (shop: Shop, wave: number) =>
+  shop.endless || shop.rerolls < FREE_REROLLS
+    ? 0
+    : Math.round(10 * (shop.rerolls - FREE_REROLLS + 1) * (1 + 0.5 * Math.floor((wave - 1) / 10)))
 
-export const canReroll = (coin: number, shop: Shop) => coin >= rerollCost(shop)
+export const canReroll = (coin: number, shop: Shop, wave: number) => coin >= rerollCost(shop, wave)
 
 // 貨架出高階的機率：良、珍、神
 const SHELF_ODDS = [0.08, 0.015, 0.002]
@@ -187,8 +190,8 @@ export function stock(s: Store) {
 }
 
 export function reroll(s: Store) {
-  if (!canReroll(s.coin, s.shop)) return
-  s.coin -= rerollCost(s.shop)
+  if (!canReroll(s.coin, s.shop, s.wave)) return
+  s.coin -= rerollCost(s.shop, s.wave)
   if (!s.shop.endless) s.shop.rerolls++
   stock(s)
 }
