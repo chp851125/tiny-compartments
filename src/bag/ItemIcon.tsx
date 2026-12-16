@@ -1,16 +1,20 @@
+import { useId } from 'react'
 import type { CSSProperties } from 'react'
 import { art } from '../assets'
 import { shapeCells } from './bag'
 import type { ItemKind } from './bag'
 
-// 不規則形狀的圖需縮小並位移，才不會畫到形狀外的空格（單位：格，x／y 為左上角、w／h 為圖寬高）
-const FIT: Partial<Record<ItemKind, { x: number; y: number; w: number; h: number }>> = {
-  shotgun: { x: 0.02, y: 0.04, w: 1.76, h: 1.2 },
-  thunder: { x: 0.04, y: 0, w: 2.88, h: 1.52 },
-  drum: { x: 0.04, y: 0.24, w: 2.94, h: 1.74 },
-  blade: { x: 0.44, y: 0.42, w: 2.16, h: 2.16 },
-  puppet: { x: 0.18, y: 0.02, w: 2.7, h: 1.84 },
-  repeater: { x: 0.04, y: 0.04, w: 3.68, h: 1.57 },
+// 圖與形狀不合的兵器：把原圖切成幾塊（src 為原圖比例 x0,y0,x1,y1），各自拉伸到占格（dst 單位：格）
+type Piece = { src: [number, number, number, number]; dst: [number, number, number, number] }
+const PIECES: Partial<Record<ItemKind, Piece[]>> = {
+  shotgun: [
+    { src: [0, 0, 1, 0.61], dst: [0, 0, 3, 1] },
+    { src: [0, 0.61, 0.35, 1], dst: [0, 1, 1, 2] },
+  ],
+  thunder: [
+    { src: [0, 0, 1, 0.67], dst: [0, 0, 4, 1] },
+    { src: [0, 0.67, 0.25, 1], dst: [0, 1, 1, 2] },
+  ],
 }
 
 // 以未旋轉的形狀擺放，一格 40 單位
@@ -18,14 +22,36 @@ export default function ItemIcon({ kind, className }: { kind: ItemKind; classNam
   const cells = shapeCells(kind, 0)
   const w = Math.max(...cells.map((c) => c.x)) + 1
   const h = Math.max(...cells.map((c) => c.y)) + 1
-  const f = FIT[kind]
+  const pieces = PIECES[kind]
+  const href = art(`item-${kind}`)
+  const clip = useId()
   return (
     <svg className={className} viewBox={`0 0 ${w * 40} ${h * 40}`} aria-hidden="true" style={{ '--uw': w, '--uh': h } as CSSProperties}>
-      {f ? (
-        <image href={art(`item-${kind}`)} x={f.x * 40} y={f.y * 40} width={f.w * 40} height={f.h * 40} />
-      ) : (
-        <image href={art(`item-${kind}`)} x={1} y={1} width={w * 40 - 2} height={h * 40 - 2} />
-      )}
+      <clipPath id={clip}>
+        {cells.map((c) => (
+          <rect key={`${c.x},${c.y}`} x={c.x * 40} y={c.y * 40} width={40} height={40} />
+        ))}
+      </clipPath>
+      <g clipPath={`url(#${clip})`}>
+        {pieces ? (
+          pieces.map((p, i) => {
+            const [x0, y0, x1, y1] = p.src
+            const [dx0, dy0, dx1, dy1] = p.dst.map((v) => v * 40)
+            const sx = (dx1 - dx0) / (x1 - x0)
+            const sy = (dy1 - dy0) / (y1 - y0)
+            return (
+              <g key={i} clipPath={`url(#${clip}-${i})`}>
+                <clipPath id={`${clip}-${i}`}>
+                  <rect x={dx0} y={dy0} width={dx1 - dx0} height={dy1 - dy0} />
+                </clipPath>
+                <image href={href} x={dx0 - x0 * sx} y={dy0 - y0 * sy} width={sx} height={sy} preserveAspectRatio="none" />
+              </g>
+            )
+          })
+        ) : (
+          <image href={href} x={1} y={1} width={w * 40 - 2} height={h * 40 - 2} />
+        )}
+      </g>
     </svg>
   )
 }
